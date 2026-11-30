@@ -920,17 +920,24 @@ type FormFieldGroundingIDLineWord struct {
 	Bbox BBox `json:"bbox" api:"required"`
 	// `[start, end)` UTF-8 byte span in the complete source property string
 	Span []any `json:"span" api:"required"`
+	// Set to 'glyph_advances' when supplied glyph advances positioned every character
+	// box. An absent marker leaves the positioning method unknown. Older outputs can
+	// omit it, and joined words can combine glyph-positioned and interpolated boxes.
+	//
+	// Any of "glyph_advances".
+	CharGeometry string `json:"char_geometry" api:"nullable"`
 	// Per-character grounding within the word, present when `granular_bboxes` includes
-	// 'char' (Agentic Plus only). Each box is an even split of the word box across the
-	// word's characters.
+	// 'char' (Agentic Plus only). Boxes follow the glyph advances when available,
+	// otherwise they divide the word box evenly.
 	Chars []FormFieldGroundingIDLineWordChar `json:"chars" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		Bbox        respjson.Field
-		Span        respjson.Field
-		Chars       respjson.Field
-		ExtraFields map[string]respjson.Field
-		raw         string
+		Bbox         respjson.Field
+		Span         respjson.Field
+		CharGeometry respjson.Field
+		Chars        respjson.Field
+		ExtraFields  map[string]respjson.Field
+		raw          string
 	} `json:"-"`
 }
 
@@ -1014,17 +1021,24 @@ type FormFieldGroundingLabelLineWord struct {
 	Bbox BBox `json:"bbox" api:"required"`
 	// `[start, end)` UTF-8 byte span in the complete source property string
 	Span []any `json:"span" api:"required"`
+	// Set to 'glyph_advances' when supplied glyph advances positioned every character
+	// box. An absent marker leaves the positioning method unknown. Older outputs can
+	// omit it, and joined words can combine glyph-positioned and interpolated boxes.
+	//
+	// Any of "glyph_advances".
+	CharGeometry string `json:"char_geometry" api:"nullable"`
 	// Per-character grounding within the word, present when `granular_bboxes` includes
-	// 'char' (Agentic Plus only). Each box is an even split of the word box across the
-	// word's characters.
+	// 'char' (Agentic Plus only). Boxes follow the glyph advances when available,
+	// otherwise they divide the word box evenly.
 	Chars []FormFieldGroundingLabelLineWordChar `json:"chars" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		Bbox        respjson.Field
-		Span        respjson.Field
-		Chars       respjson.Field
-		ExtraFields map[string]respjson.Field
-		raw         string
+		Bbox         respjson.Field
+		Span         respjson.Field
+		CharGeometry respjson.Field
+		Chars        respjson.Field
+		ExtraFields  map[string]respjson.Field
+		raw          string
 	} `json:"-"`
 }
 
@@ -1108,17 +1122,24 @@ type FormFieldGroundingValueLineWord struct {
 	Bbox BBox `json:"bbox" api:"required"`
 	// `[start, end)` UTF-8 byte span in the complete source property string
 	Span []any `json:"span" api:"required"`
+	// Set to 'glyph_advances' when supplied glyph advances positioned every character
+	// box. An absent marker leaves the positioning method unknown. Older outputs can
+	// omit it, and joined words can combine glyph-positioned and interpolated boxes.
+	//
+	// Any of "glyph_advances".
+	CharGeometry string `json:"char_geometry" api:"nullable"`
 	// Per-character grounding within the word, present when `granular_bboxes` includes
-	// 'char' (Agentic Plus only). Each box is an even split of the word box across the
-	// word's characters.
+	// 'char' (Agentic Plus only). Boxes follow the glyph advances when available,
+	// otherwise they divide the word box evenly.
 	Chars []FormFieldGroundingValueLineWordChar `json:"chars" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		Bbox        respjson.Field
-		Span        respjson.Field
-		Chars       respjson.Field
-		ExtraFields map[string]respjson.Field
-		raw         string
+		Bbox         respjson.Field
+		Span         respjson.Field
+		CharGeometry respjson.Field
+		Chars        respjson.Field
+		ExtraFields  map[string]respjson.Field
+		raw          string
 	} `json:"-"`
 }
 
@@ -2043,17 +2064,24 @@ type FormSectionGroundingIDLineWord struct {
 	Bbox BBox `json:"bbox" api:"required"`
 	// `[start, end)` UTF-8 byte span in the complete source property string
 	Span []any `json:"span" api:"required"`
+	// Set to 'glyph_advances' when supplied glyph advances positioned every character
+	// box. An absent marker leaves the positioning method unknown. Older outputs can
+	// omit it, and joined words can combine glyph-positioned and interpolated boxes.
+	//
+	// Any of "glyph_advances".
+	CharGeometry string `json:"char_geometry" api:"nullable"`
 	// Per-character grounding within the word, present when `granular_bboxes` includes
-	// 'char' (Agentic Plus only). Each box is an even split of the word box across the
-	// word's characters.
+	// 'char' (Agentic Plus only). Boxes follow the glyph advances when available,
+	// otherwise they divide the word box evenly.
 	Chars []FormSectionGroundingIDLineWordChar `json:"chars" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		Bbox        respjson.Field
-		Span        respjson.Field
-		Chars       respjson.Field
-		ExtraFields map[string]respjson.Field
-		raw         string
+		Bbox         respjson.Field
+		Span         respjson.Field
+		CharGeometry respjson.Field
+		Chars        respjson.Field
+		ExtraFields  map[string]respjson.Field
+		raw          string
 	} `json:"-"`
 }
 
@@ -2137,17 +2165,24 @@ type FormSectionGroundingLabelLineWord struct {
 	Bbox BBox `json:"bbox" api:"required"`
 	// `[start, end)` UTF-8 byte span in the complete source property string
 	Span []any `json:"span" api:"required"`
+	// Set to 'glyph_advances' when supplied glyph advances positioned every character
+	// box. An absent marker leaves the positioning method unknown. Older outputs can
+	// omit it, and joined words can combine glyph-positioned and interpolated boxes.
+	//
+	// Any of "glyph_advances".
+	CharGeometry string `json:"char_geometry" api:"nullable"`
 	// Per-character grounding within the word, present when `granular_bboxes` includes
-	// 'char' (Agentic Plus only). Each box is an even split of the word box across the
-	// word's characters.
+	// 'char' (Agentic Plus only). Boxes follow the glyph advances when available,
+	// otherwise they divide the word box evenly.
 	Chars []FormSectionGroundingLabelLineWordChar `json:"chars" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		Bbox        respjson.Field
-		Span        respjson.Field
-		Chars       respjson.Field
-		ExtraFields map[string]respjson.Field
-		raw         string
+		Bbox         respjson.Field
+		Span         respjson.Field
+		CharGeometry respjson.Field
+		Chars        respjson.Field
+		ExtraFields  map[string]respjson.Field
+		raw          string
 	} `json:"-"`
 }
 
@@ -2352,17 +2387,24 @@ type FormTableGroundingIDLineWord struct {
 	Bbox BBox `json:"bbox" api:"required"`
 	// `[start, end)` UTF-8 byte span in the complete source property string
 	Span []any `json:"span" api:"required"`
+	// Set to 'glyph_advances' when supplied glyph advances positioned every character
+	// box. An absent marker leaves the positioning method unknown. Older outputs can
+	// omit it, and joined words can combine glyph-positioned and interpolated boxes.
+	//
+	// Any of "glyph_advances".
+	CharGeometry string `json:"char_geometry" api:"nullable"`
 	// Per-character grounding within the word, present when `granular_bboxes` includes
-	// 'char' (Agentic Plus only). Each box is an even split of the word box across the
-	// word's characters.
+	// 'char' (Agentic Plus only). Boxes follow the glyph advances when available,
+	// otherwise they divide the word box evenly.
 	Chars []FormTableGroundingIDLineWordChar `json:"chars" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		Bbox        respjson.Field
-		Span        respjson.Field
-		Chars       respjson.Field
-		ExtraFields map[string]respjson.Field
-		raw         string
+		Bbox         respjson.Field
+		Span         respjson.Field
+		CharGeometry respjson.Field
+		Chars        respjson.Field
+		ExtraFields  map[string]respjson.Field
+		raw          string
 	} `json:"-"`
 }
 
@@ -2446,17 +2488,24 @@ type FormTableGroundingColumnLineWord struct {
 	Bbox BBox `json:"bbox" api:"required"`
 	// `[start, end)` UTF-8 byte span in the complete source property string
 	Span []any `json:"span" api:"required"`
+	// Set to 'glyph_advances' when supplied glyph advances positioned every character
+	// box. An absent marker leaves the positioning method unknown. Older outputs can
+	// omit it, and joined words can combine glyph-positioned and interpolated boxes.
+	//
+	// Any of "glyph_advances".
+	CharGeometry string `json:"char_geometry" api:"nullable"`
 	// Per-character grounding within the word, present when `granular_bboxes` includes
-	// 'char' (Agentic Plus only). Each box is an even split of the word box across the
-	// word's characters.
+	// 'char' (Agentic Plus only). Boxes follow the glyph advances when available,
+	// otherwise they divide the word box evenly.
 	Chars []FormTableGroundingColumnLineWordChar `json:"chars" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		Bbox        respjson.Field
-		Span        respjson.Field
-		Chars       respjson.Field
-		ExtraFields map[string]respjson.Field
-		raw         string
+		Bbox         respjson.Field
+		Span         respjson.Field
+		CharGeometry respjson.Field
+		Chars        respjson.Field
+		ExtraFields  map[string]respjson.Field
+		raw          string
 	} `json:"-"`
 }
 
@@ -2540,17 +2589,24 @@ type FormTableGroundingLabelLineWord struct {
 	Bbox BBox `json:"bbox" api:"required"`
 	// `[start, end)` UTF-8 byte span in the complete source property string
 	Span []any `json:"span" api:"required"`
+	// Set to 'glyph_advances' when supplied glyph advances positioned every character
+	// box. An absent marker leaves the positioning method unknown. Older outputs can
+	// omit it, and joined words can combine glyph-positioned and interpolated boxes.
+	//
+	// Any of "glyph_advances".
+	CharGeometry string `json:"char_geometry" api:"nullable"`
 	// Per-character grounding within the word, present when `granular_bboxes` includes
-	// 'char' (Agentic Plus only). Each box is an even split of the word box across the
-	// word's characters.
+	// 'char' (Agentic Plus only). Boxes follow the glyph advances when available,
+	// otherwise they divide the word box evenly.
 	Chars []FormTableGroundingLabelLineWordChar `json:"chars" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		Bbox        respjson.Field
-		Span        respjson.Field
-		Chars       respjson.Field
-		ExtraFields map[string]respjson.Field
-		raw         string
+		Bbox         respjson.Field
+		Span         respjson.Field
+		CharGeometry respjson.Field
+		Chars        respjson.Field
+		ExtraFields  map[string]respjson.Field
+		raw          string
 	} `json:"-"`
 }
 
@@ -2634,17 +2690,24 @@ type FormTableGroundingRowLineWord struct {
 	Bbox BBox `json:"bbox" api:"required"`
 	// `[start, end)` UTF-8 byte span in the complete source property string
 	Span []any `json:"span" api:"required"`
+	// Set to 'glyph_advances' when supplied glyph advances positioned every character
+	// box. An absent marker leaves the positioning method unknown. Older outputs can
+	// omit it, and joined words can combine glyph-positioned and interpolated boxes.
+	//
+	// Any of "glyph_advances".
+	CharGeometry string `json:"char_geometry" api:"nullable"`
 	// Per-character grounding within the word, present when `granular_bboxes` includes
-	// 'char' (Agentic Plus only). Each box is an even split of the word box across the
-	// word's characters.
+	// 'char' (Agentic Plus only). Boxes follow the glyph advances when available,
+	// otherwise they divide the word box evenly.
 	Chars []FormTableGroundingRowLineWordChar `json:"chars" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		Bbox        respjson.Field
-		Span        respjson.Field
-		Chars       respjson.Field
-		ExtraFields map[string]respjson.Field
-		raw         string
+		Bbox         respjson.Field
+		Span         respjson.Field
+		CharGeometry respjson.Field
+		Chars        respjson.Field
+		ExtraFields  map[string]respjson.Field
+		raw          string
 	} `json:"-"`
 }
 
@@ -3128,17 +3191,24 @@ type FormTextGroundingIDLineWord struct {
 	Bbox BBox `json:"bbox" api:"required"`
 	// `[start, end)` UTF-8 byte span in the complete source property string
 	Span []any `json:"span" api:"required"`
+	// Set to 'glyph_advances' when supplied glyph advances positioned every character
+	// box. An absent marker leaves the positioning method unknown. Older outputs can
+	// omit it, and joined words can combine glyph-positioned and interpolated boxes.
+	//
+	// Any of "glyph_advances".
+	CharGeometry string `json:"char_geometry" api:"nullable"`
 	// Per-character grounding within the word, present when `granular_bboxes` includes
-	// 'char' (Agentic Plus only). Each box is an even split of the word box across the
-	// word's characters.
+	// 'char' (Agentic Plus only). Boxes follow the glyph advances when available,
+	// otherwise they divide the word box evenly.
 	Chars []FormTextGroundingIDLineWordChar `json:"chars" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		Bbox        respjson.Field
-		Span        respjson.Field
-		Chars       respjson.Field
-		ExtraFields map[string]respjson.Field
-		raw         string
+		Bbox         respjson.Field
+		Span         respjson.Field
+		CharGeometry respjson.Field
+		Chars        respjson.Field
+		ExtraFields  map[string]respjson.Field
+		raw          string
 	} `json:"-"`
 }
 
@@ -3222,17 +3292,24 @@ type FormTextGroundingLabelLineWord struct {
 	Bbox BBox `json:"bbox" api:"required"`
 	// `[start, end)` UTF-8 byte span in the complete source property string
 	Span []any `json:"span" api:"required"`
+	// Set to 'glyph_advances' when supplied glyph advances positioned every character
+	// box. An absent marker leaves the positioning method unknown. Older outputs can
+	// omit it, and joined words can combine glyph-positioned and interpolated boxes.
+	//
+	// Any of "glyph_advances".
+	CharGeometry string `json:"char_geometry" api:"nullable"`
 	// Per-character grounding within the word, present when `granular_bboxes` includes
-	// 'char' (Agentic Plus only). Each box is an even split of the word box across the
-	// word's characters.
+	// 'char' (Agentic Plus only). Boxes follow the glyph advances when available,
+	// otherwise they divide the word box evenly.
 	Chars []FormTextGroundingLabelLineWordChar `json:"chars" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		Bbox        respjson.Field
-		Span        respjson.Field
-		Chars       respjson.Field
-		ExtraFields map[string]respjson.Field
-		raw         string
+		Bbox         respjson.Field
+		Span         respjson.Field
+		CharGeometry respjson.Field
+		Chars        respjson.Field
+		ExtraFields  map[string]respjson.Field
+		raw          string
 	} `json:"-"`
 }
 
@@ -3316,17 +3393,24 @@ type FormTextGroundingValueLineWord struct {
 	Bbox BBox `json:"bbox" api:"required"`
 	// `[start, end)` UTF-8 byte span in the complete source property string
 	Span []any `json:"span" api:"required"`
+	// Set to 'glyph_advances' when supplied glyph advances positioned every character
+	// box. An absent marker leaves the positioning method unknown. Older outputs can
+	// omit it, and joined words can combine glyph-positioned and interpolated boxes.
+	//
+	// Any of "glyph_advances".
+	CharGeometry string `json:"char_geometry" api:"nullable"`
 	// Per-character grounding within the word, present when `granular_bboxes` includes
-	// 'char' (Agentic Plus only). Each box is an even split of the word box across the
-	// word's characters.
+	// 'char' (Agentic Plus only). Boxes follow the glyph advances when available,
+	// otherwise they divide the word box evenly.
 	Chars []FormTextGroundingValueLineWordChar `json:"chars" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		Bbox        respjson.Field
-		Span        respjson.Field
-		Chars       respjson.Field
-		ExtraFields map[string]respjson.Field
-		raw         string
+		Bbox         respjson.Field
+		Span         respjson.Field
+		CharGeometry respjson.Field
+		Chars        respjson.Field
+		ExtraFields  map[string]respjson.Field
+		raw          string
 	} `json:"-"`
 }
 
