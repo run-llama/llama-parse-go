@@ -5848,12 +5848,6 @@ type ParsingNewParamsInputOptionsSpreadsheet struct {
 	// Parse hidden sheets in addition to visible ones. By default, hidden sheets are
 	// skipped
 	IncludeHiddenSheets param.Opt[bool] `json:"include_hidden_sheets,omitzero"`
-	// Split the table of a sheet that has more rows than this number. The sheet then
-	// comes back as several consecutive result pages, in row order. Each page holds a
-	// table of at most this many rows, and each page after the first starts with the
-	// sheet's first row again as its header, which counts as one of the rows. Unset
-	// leaves a sheet on one page unless it is very long
-	MaxRowsPerTable param.Opt[int64] `json:"max_rows_per_table,omitzero"`
 	paramObj
 }
 
@@ -5870,6 +5864,10 @@ type ParsingNewParamsOutputOptions struct {
 	// Extract the printed page number as it appears in the document (e.g., 'Page 5 of
 	// 10', 'v', 'A-3'). Useful for referencing original page numbers
 	ExtractPrintedPageNumber param.Opt[bool] `json:"extract_printed_page_number,omitzero"`
+	// Most rows in one table of a sheet, its repeated header row included. A longer
+	// sheet comes back split across consecutive pages, each starting with the sheet's
+	// first row as its header. Applies to spreadsheet inputs (CSV, TSV, XLSX)
+	MaxRowsPerTable param.Opt[int64] `json:"max_rows_per_table,omitzero"`
 	// Save a PDF copy of the parsed document, retrievable via
 	// `expand=output_pdf_content_metadata`. Not produced for spreadsheet, plain-text,
 	// or audio inputs

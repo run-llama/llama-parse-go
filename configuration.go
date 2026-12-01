@@ -1617,18 +1617,11 @@ type ParseV2ParametersInputOptionsSpreadsheetResp struct {
 	// Parse hidden sheets in addition to visible ones. By default, hidden sheets are
 	// skipped
 	IncludeHiddenSheets bool `json:"include_hidden_sheets" api:"nullable"`
-	// Split the table of a sheet that has more rows than this number. The sheet then
-	// comes back as several consecutive result pages, in row order. Each page holds a
-	// table of at most this many rows, and each page after the first starts with the
-	// sheet's first row again as its header, which counts as one of the rows. Unset
-	// leaves a sheet on one page unless it is very long
-	MaxRowsPerTable int64 `json:"max_rows_per_table" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		DetectSubTablesInSheets         respjson.Field
 		ForceFormulaComputationInSheets respjson.Field
 		IncludeHiddenSheets             respjson.Field
-		MaxRowsPerTable                 respjson.Field
 		ExtraFields                     map[string]respjson.Field
 		raw                             string
 	} `json:"-"`
@@ -1681,6 +1674,10 @@ type ParseV2ParametersOutputOptionsResp struct {
 	ImagesToSave []string `json:"images_to_save" api:"nullable"`
 	// Markdown formatting options including table styles and link annotations
 	Markdown ParseV2ParametersOutputOptionsMarkdownResp `json:"markdown"`
+	// Most rows in one table of a sheet, its repeated header row included. A longer
+	// sheet comes back split across consecutive pages, each starting with the sheet's
+	// first row as its header. Applies to spreadsheet inputs (CSV, TSV, XLSX)
+	MaxRowsPerTable int64 `json:"max_rows_per_table" api:"nullable"`
 	// Save a PDF copy of the parsed document, retrievable via
 	// `expand=output_pdf_content_metadata`. Not produced for spreadsheet, plain-text,
 	// or audio inputs
@@ -1706,6 +1703,7 @@ type ParseV2ParametersOutputOptionsResp struct {
 		GranularBboxes           respjson.Field
 		ImagesToSave             respjson.Field
 		Markdown                 respjson.Field
+		MaxRowsPerTable          respjson.Field
 		SaveOutputPdf            respjson.Field
 		SpatialText              respjson.Field
 		TablesAsSpreadsheet      respjson.Field
@@ -3493,12 +3491,6 @@ type ParseV2ParametersInputOptionsSpreadsheet struct {
 	// Parse hidden sheets in addition to visible ones. By default, hidden sheets are
 	// skipped
 	IncludeHiddenSheets param.Opt[bool] `json:"include_hidden_sheets,omitzero"`
-	// Split the table of a sheet that has more rows than this number. The sheet then
-	// comes back as several consecutive result pages, in row order. Each page holds a
-	// table of at most this many rows, and each page after the first starts with the
-	// sheet's first row again as its header, which counts as one of the rows. Unset
-	// leaves a sheet on one page unless it is very long
-	MaxRowsPerTable param.Opt[int64] `json:"max_rows_per_table,omitzero"`
 	paramObj
 }
 
@@ -3515,6 +3507,10 @@ type ParseV2ParametersOutputOptions struct {
 	// Extract the printed page number as it appears in the document (e.g., 'Page 5 of
 	// 10', 'v', 'A-3'). Useful for referencing original page numbers
 	ExtractPrintedPageNumber param.Opt[bool] `json:"extract_printed_page_number,omitzero"`
+	// Most rows in one table of a sheet, its repeated header row included. A longer
+	// sheet comes back split across consecutive pages, each starting with the sheet's
+	// first row as its header. Applies to spreadsheet inputs (CSV, TSV, XLSX)
+	MaxRowsPerTable param.Opt[int64] `json:"max_rows_per_table,omitzero"`
 	// Save a PDF copy of the parsed document, retrievable via
 	// `expand=output_pdf_content_metadata`. Not produced for spreadsheet, plain-text,
 	// or audio inputs

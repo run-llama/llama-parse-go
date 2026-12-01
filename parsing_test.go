@@ -66,7 +66,6 @@ func TestParsingNewWithOptionalParams(t *testing.T) {
 				DetectSubTablesInSheets:         llamacloud.Bool(true),
 				ForceFormulaComputationInSheets: llamacloud.Bool(true),
 				IncludeHiddenSheets:             llamacloud.Bool(true),
-				MaxRowsPerTable:                 llamacloud.Int(50),
 			},
 		},
 		OutputOptions: llamacloud.ParsingNewParamsOutputOptions{
@@ -86,7 +85,8 @@ func TestParsingNewWithOptionalParams(t *testing.T) {
 					OutputTablesAsMarkdown:          llamacloud.Bool(true),
 				},
 			},
-			SaveOutputPdf: llamacloud.Bool(true),
+			MaxRowsPerTable: llamacloud.Int(50),
+			SaveOutputPdf:   llamacloud.Bool(true),
 			SpatialText: llamacloud.ParsingNewParamsOutputOptionsSpatialText{
 				DoNotUnrollColumns:                 llamacloud.Bool(true),
 				PreserveLayoutAlignmentAcrossPages: llamacloud.Bool(true),
