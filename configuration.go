@@ -1334,7 +1334,7 @@ type ParseV2ParametersResp struct {
 	//
 	// Current `latest` by tier:
 	//
-	// - `fast`: `2026-11-12`
+	// - `fast`: `2026-11-30`
 	// - `cost_effective`: `2026-11-30`
 	// - `agentic`: `2026-11-30`
 	// - `agentic_plus`: `2026-11-30`
@@ -1432,7 +1432,7 @@ const (
 //
 // Current `latest` by tier:
 //
-// - `fast`: `2026-11-12`
+// - `fast`: `2026-11-30`
 // - `cost_effective`: `2026-11-30`
 // - `agentic`: `2026-11-30`
 // - `agentic_plus`: `2026-11-30`
@@ -1443,7 +1443,6 @@ type ParseV2ParametersVersion string
 const (
 	ParseV2ParametersVersionLatest     ParseV2ParametersVersion = "latest"
 	ParseV2ParametersVersion2026_11_30 ParseV2ParametersVersion = "2026-11-30"
-	ParseV2ParametersVersion2026_11_12 ParseV2ParametersVersion = "2026-11-12"
 )
 
 // Options for AI-powered parsing tiers (cost_effective, agentic, agentic_plus).
@@ -2178,7 +2177,7 @@ type ParseV2ParametersProcessingOptionsAutoModeConfigurationParsingConfResp stru
 	//
 	// Current `latest` by tier:
 	//
-	// - `fast`: `2026-11-12`
+	// - `fast`: `2026-11-30`
 	// - `cost_effective`: `2026-11-30`
 	// - `agentic`: `2026-11-30`
 	// - `agentic_plus`: `2026-11-30`
@@ -3285,7 +3284,7 @@ type ParseV2Parameters struct {
 	//
 	// Current `latest` by tier:
 	//
-	// - `fast`: `2026-11-12`
+	// - `fast`: `2026-11-30`
 	// - `cost_effective`: `2026-11-30`
 	// - `agentic`: `2026-11-30`
 	// - `agentic_plus`: `2026-11-30`
@@ -3960,7 +3959,7 @@ type ParseV2ParametersProcessingOptionsAutoModeConfigurationParsingConf struct {
 	//
 	// Current `latest` by tier:
 	//
-	// - `fast`: `2026-11-12`
+	// - `fast`: `2026-11-30`
 	// - `cost_effective`: `2026-11-30`
 	// - `agentic`: `2026-11-30`
 	// - `agentic_plus`: `2026-11-30`
