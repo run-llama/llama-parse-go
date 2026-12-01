@@ -1335,8 +1335,8 @@ type ParseV2ParametersResp struct {
 	// Current `latest` by tier:
 	//
 	// - `fast`: `2026-11-30`
-	// - `cost_effective`: `2026-11-30`
-	// - `agentic`: `2026-11-30`
+	// - `cost_effective`: `2026-12-01`
+	// - `agentic`: `2026-12-01`
 	// - `agentic_plus`: `2026-11-30`
 	//
 	// Full list: `GET /api/v2/parse/versions`.
@@ -1433,8 +1433,8 @@ const (
 // Current `latest` by tier:
 //
 // - `fast`: `2026-11-30`
-// - `cost_effective`: `2026-11-30`
-// - `agentic`: `2026-11-30`
+// - `cost_effective`: `2026-12-01`
+// - `agentic`: `2026-12-01`
 // - `agentic_plus`: `2026-11-30`
 //
 // Full list: `GET /api/v2/parse/versions`.
@@ -1442,6 +1442,7 @@ type ParseV2ParametersVersion string
 
 const (
 	ParseV2ParametersVersionLatest     ParseV2ParametersVersion = "latest"
+	ParseV2ParametersVersion2026_12_01 ParseV2ParametersVersion = "2026-12-01"
 	ParseV2ParametersVersion2026_11_30 ParseV2ParametersVersion = "2026-11-30"
 )
 
@@ -2185,8 +2186,8 @@ type ParseV2ParametersProcessingOptionsAutoModeConfigurationParsingConfResp stru
 	// Current `latest` by tier:
 	//
 	// - `fast`: `2026-11-30`
-	// - `cost_effective`: `2026-11-30`
-	// - `agentic`: `2026-11-30`
+	// - `cost_effective`: `2026-12-01`
+	// - `agentic`: `2026-12-01`
 	// - `agentic_plus`: `2026-11-30`
 	//
 	// Full list: `GET /api/v2/parse/versions`.
@@ -3292,8 +3293,8 @@ type ParseV2Parameters struct {
 	// Current `latest` by tier:
 	//
 	// - `fast`: `2026-11-30`
-	// - `cost_effective`: `2026-11-30`
-	// - `agentic`: `2026-11-30`
+	// - `cost_effective`: `2026-12-01`
+	// - `agentic`: `2026-12-01`
 	// - `agentic_plus`: `2026-11-30`
 	//
 	// Full list: `GET /api/v2/parse/versions`.
@@ -3973,8 +3974,8 @@ type ParseV2ParametersProcessingOptionsAutoModeConfigurationParsingConf struct {
 	// Current `latest` by tier:
 	//
 	// - `fast`: `2026-11-30`
-	// - `cost_effective`: `2026-11-30`
-	// - `agentic`: `2026-11-30`
+	// - `cost_effective`: `2026-12-01`
+	// - `agentic`: `2026-12-01`
 	// - `agentic_plus`: `2026-11-30`
 	//
 	// Full list: `GET /api/v2/parse/versions`.
