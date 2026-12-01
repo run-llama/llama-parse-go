@@ -38,7 +38,9 @@ func NewProjectService(opts ...option.RequestOption) (r ProjectService) {
 	return
 }
 
-// List projects or get one by name
+// List projects or get one by name. Deprecated: use `GET /api/v2/projects`.
+//
+// Deprecated: deprecated
 func (r *ProjectService) List(ctx context.Context, query ProjectListParams, opts ...option.RequestOption) (res *[]Project, err error) {
 	opts = slices.Concat(r.options, opts)
 	path := "api/v1/projects"
