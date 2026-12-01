@@ -5817,6 +5817,12 @@ type ParsingNewParamsInputOptionsSpreadsheet struct {
 	// Parse hidden sheets in addition to visible ones. By default, hidden sheets are
 	// skipped
 	IncludeHiddenSheets param.Opt[bool] `json:"include_hidden_sheets,omitzero"`
+	// Split the table of a sheet that has more rows than this number. The sheet then
+	// comes back as several consecutive result pages, in row order. Each page holds a
+	// table of at most this many rows, and each page after the first starts with the
+	// sheet's first row again as its header, which counts as one of the rows. Unset
+	// leaves a sheet on one page unless it is very long
+	MaxRowsPerTable param.Opt[int64] `json:"max_rows_per_table,omitzero"`
 	paramObj
 }
 

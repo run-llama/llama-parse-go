@@ -1616,11 +1616,18 @@ type ParseV2ParametersInputOptionsSpreadsheetResp struct {
 	// Parse hidden sheets in addition to visible ones. By default, hidden sheets are
 	// skipped
 	IncludeHiddenSheets bool `json:"include_hidden_sheets" api:"nullable"`
+	// Split the table of a sheet that has more rows than this number. The sheet then
+	// comes back as several consecutive result pages, in row order. Each page holds a
+	// table of at most this many rows, and each page after the first starts with the
+	// sheet's first row again as its header, which counts as one of the rows. Unset
+	// leaves a sheet on one page unless it is very long
+	MaxRowsPerTable int64 `json:"max_rows_per_table" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		DetectSubTablesInSheets         respjson.Field
 		ForceFormulaComputationInSheets respjson.Field
 		IncludeHiddenSheets             respjson.Field
+		MaxRowsPerTable                 respjson.Field
 		ExtraFields                     map[string]respjson.Field
 		raw                             string
 	} `json:"-"`
@@ -3485,6 +3492,12 @@ type ParseV2ParametersInputOptionsSpreadsheet struct {
 	// Parse hidden sheets in addition to visible ones. By default, hidden sheets are
 	// skipped
 	IncludeHiddenSheets param.Opt[bool] `json:"include_hidden_sheets,omitzero"`
+	// Split the table of a sheet that has more rows than this number. The sheet then
+	// comes back as several consecutive result pages, in row order. Each page holds a
+	// table of at most this many rows, and each page after the first starts with the
+	// sheet's first row again as its header, which counts as one of the rows. Unset
+	// leaves a sheet on one page unless it is very long
+	MaxRowsPerTable param.Opt[int64] `json:"max_rows_per_table,omitzero"`
 	paramObj
 }
 
