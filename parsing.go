@@ -4702,18 +4702,21 @@ type ParsingGetResponseItemsPageUnion struct {
 	PageWidth float64 `json:"page_width"`
 	Success   bool    `json:"success"`
 	// This field is from variant [ParsingGetResponseItemsPageStructuredResultPage].
+	ParseConcerns []ParsingGetResponseItemsPageStructuredResultPageParseConcern `json:"parse_concerns"`
+	// This field is from variant [ParsingGetResponseItemsPageStructuredResultPage].
 	Revisions []ParsingGetResponseItemsPageStructuredResultPageRevision `json:"revisions"`
 	// This field is from variant [ParsingGetResponseItemsPageFailedStructuredPage].
 	Error string `json:"error"`
 	JSON  struct {
-		Items      respjson.Field
-		PageHeight respjson.Field
-		PageNumber respjson.Field
-		PageWidth  respjson.Field
-		Success    respjson.Field
-		Revisions  respjson.Field
-		Error      respjson.Field
-		raw        string
+		Items         respjson.Field
+		PageHeight    respjson.Field
+		PageNumber    respjson.Field
+		PageWidth     respjson.Field
+		Success       respjson.Field
+		ParseConcerns respjson.Field
+		Revisions     respjson.Field
+		Error         respjson.Field
+		raw           string
 	} `json:"-"`
 }
 
@@ -4746,18 +4749,22 @@ type ParsingGetResponseItemsPageStructuredResultPage struct {
 	PageWidth float64 `json:"page_width" api:"required"`
 	// Success indicator
 	Success bool `json:"success" api:"required"`
+	// Quality concerns about page content outside any table (e.g.
+	// struck_text_not_marked, page_rows_not_in_output); absent when none were found
+	ParseConcerns []ParsingGetResponseItemsPageStructuredResultPageParseConcern `json:"parse_concerns" api:"nullable"`
 	// Extracted revisions and comments on the page
 	Revisions []ParsingGetResponseItemsPageStructuredResultPageRevision `json:"revisions" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		Items       respjson.Field
-		PageHeight  respjson.Field
-		PageNumber  respjson.Field
-		PageWidth   respjson.Field
-		Success     respjson.Field
-		Revisions   respjson.Field
-		ExtraFields map[string]respjson.Field
-		raw         string
+		Items         respjson.Field
+		PageHeight    respjson.Field
+		PageNumber    respjson.Field
+		PageWidth     respjson.Field
+		Success       respjson.Field
+		ParseConcerns respjson.Field
+		Revisions     respjson.Field
+		ExtraFields   map[string]respjson.Field
+		raw           string
 	} `json:"-"`
 }
 
@@ -4960,6 +4967,29 @@ type ParsingGetResponseItemsPageStructuredResultPageItemUnionItems struct {
 }
 
 func (r *ParsingGetResponseItemsPageStructuredResultPageItemUnionItems) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ParsingGetResponseItemsPageStructuredResultPageParseConcern struct {
+	// Human-readable details about the concern
+	Details string `json:"details" api:"required"`
+	// Type of parse concern (e.g. header_value_type_mismatch,
+	// inconsistent_row_cell_count)
+	Type string `json:"type" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Details     respjson.Field
+		Type        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ParsingGetResponseItemsPageStructuredResultPageParseConcern) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ParsingGetResponseItemsPageStructuredResultPageParseConcern) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
