@@ -1539,30 +1539,30 @@ func (r HuggingFaceInferenceAPIEmbedding) ToParam() HuggingFaceInferenceAPIEmbed
 }
 
 // HuggingFaceInferenceAPIEmbeddingTokenUnion contains all possible properties and
-// values from [string], [bool].
+// values from [bool], [string].
 //
 // Use the methods beginning with 'As' to cast the union to one of its variants.
 //
 // If the underlying value is not a json object, one of the following properties
-// will be valid: OfString OfBool]
+// will be valid: OfBool OfString]
 type HuggingFaceInferenceAPIEmbeddingTokenUnion struct {
-	// This field will be present if the value is a [string] instead of an object.
-	OfString string `json:",inline"`
 	// This field will be present if the value is a [bool] instead of an object.
 	OfBool bool `json:",inline"`
-	JSON   struct {
-		OfString respjson.Field
+	// This field will be present if the value is a [string] instead of an object.
+	OfString string `json:",inline"`
+	JSON     struct {
 		OfBool   respjson.Field
+		OfString respjson.Field
 		raw      string
 	} `json:"-"`
 }
 
-func (u HuggingFaceInferenceAPIEmbeddingTokenUnion) AsString() (v string) {
+func (u HuggingFaceInferenceAPIEmbeddingTokenUnion) AsBool() (v bool) {
 	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
 	return
 }
 
-func (u HuggingFaceInferenceAPIEmbeddingTokenUnion) AsBool() (v bool) {
+func (u HuggingFaceInferenceAPIEmbeddingTokenUnion) AsString() (v string) {
 	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
 	return
 }
@@ -1630,13 +1630,13 @@ func (r *HuggingFaceInferenceAPIEmbeddingParam) UnmarshalJSON(data []byte) error
 //
 // Use [param.IsOmitted] to confirm if a field is set.
 type HuggingFaceInferenceAPIEmbeddingTokenUnionParam struct {
-	OfString param.Opt[string] `json:",omitzero,inline"`
 	OfBool   param.Opt[bool]   `json:",omitzero,inline"`
+	OfString param.Opt[string] `json:",omitzero,inline"`
 	paramUnion
 }
 
 func (u HuggingFaceInferenceAPIEmbeddingTokenUnionParam) MarshalJSON() ([]byte, error) {
-	return param.MarshalUnion(u, u.OfString, u.OfBool)
+	return param.MarshalUnion(u, u.OfBool, u.OfString)
 }
 func (u *HuggingFaceInferenceAPIEmbeddingTokenUnionParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, u)

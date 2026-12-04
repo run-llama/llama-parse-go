@@ -168,6 +168,9 @@ type BBox struct {
 	Confidence float64 `json:"confidence" api:"nullable"`
 	// End index in the text
 	EndIndex int64 `json:"end_index" api:"nullable"`
+	// Filename of the saved layout image cut from this region; equals `filename` of an
+	// `images_content_metadata` entry.
+	ImageFilename string `json:"image_filename" api:"nullable"`
 	// Label for the bounding box
 	Label string `json:"label" api:"nullable"`
 	// Optional visual text rotation angle in degrees. Omitted when unrotated.
@@ -176,17 +179,18 @@ type BBox struct {
 	StartIndex int64 `json:"start_index" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		H           respjson.Field
-		W           respjson.Field
-		X           respjson.Field
-		Y           respjson.Field
-		Confidence  respjson.Field
-		EndIndex    respjson.Field
-		Label       respjson.Field
-		R           respjson.Field
-		StartIndex  respjson.Field
-		ExtraFields map[string]respjson.Field
-		raw         string
+		H             respjson.Field
+		W             respjson.Field
+		X             respjson.Field
+		Y             respjson.Field
+		Confidence    respjson.Field
+		EndIndex      respjson.Field
+		ImageFilename respjson.Field
+		Label         respjson.Field
+		R             respjson.Field
+		StartIndex    respjson.Field
+		ExtraFields   map[string]respjson.Field
+		raw           string
 	} `json:"-"`
 }
 
@@ -916,17 +920,24 @@ type FormFieldGroundingIDLineWord struct {
 	Bbox BBox `json:"bbox" api:"required"`
 	// `[start, end)` UTF-8 byte span in the complete source property string
 	Span []any `json:"span" api:"required"`
+	// Set to 'glyph_advances' when supplied glyph advances positioned every character
+	// box. An absent marker leaves the positioning method unknown. Older outputs can
+	// omit it, and joined words can combine glyph-positioned and interpolated boxes.
+	//
+	// Any of "glyph_advances".
+	CharGeometry string `json:"char_geometry" api:"nullable"`
 	// Per-character grounding within the word, present when `granular_bboxes` includes
-	// 'char' (Agentic Plus only). Each box is an even split of the word box across the
-	// word's characters.
+	// 'char' (Agentic Plus only). Boxes follow the glyph advances when available,
+	// otherwise they divide the word box evenly.
 	Chars []FormFieldGroundingIDLineWordChar `json:"chars" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		Bbox        respjson.Field
-		Span        respjson.Field
-		Chars       respjson.Field
-		ExtraFields map[string]respjson.Field
-		raw         string
+		Bbox         respjson.Field
+		Span         respjson.Field
+		CharGeometry respjson.Field
+		Chars        respjson.Field
+		ExtraFields  map[string]respjson.Field
+		raw          string
 	} `json:"-"`
 }
 
@@ -1010,17 +1021,24 @@ type FormFieldGroundingLabelLineWord struct {
 	Bbox BBox `json:"bbox" api:"required"`
 	// `[start, end)` UTF-8 byte span in the complete source property string
 	Span []any `json:"span" api:"required"`
+	// Set to 'glyph_advances' when supplied glyph advances positioned every character
+	// box. An absent marker leaves the positioning method unknown. Older outputs can
+	// omit it, and joined words can combine glyph-positioned and interpolated boxes.
+	//
+	// Any of "glyph_advances".
+	CharGeometry string `json:"char_geometry" api:"nullable"`
 	// Per-character grounding within the word, present when `granular_bboxes` includes
-	// 'char' (Agentic Plus only). Each box is an even split of the word box across the
-	// word's characters.
+	// 'char' (Agentic Plus only). Boxes follow the glyph advances when available,
+	// otherwise they divide the word box evenly.
 	Chars []FormFieldGroundingLabelLineWordChar `json:"chars" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		Bbox        respjson.Field
-		Span        respjson.Field
-		Chars       respjson.Field
-		ExtraFields map[string]respjson.Field
-		raw         string
+		Bbox         respjson.Field
+		Span         respjson.Field
+		CharGeometry respjson.Field
+		Chars        respjson.Field
+		ExtraFields  map[string]respjson.Field
+		raw          string
 	} `json:"-"`
 }
 
@@ -1104,17 +1122,24 @@ type FormFieldGroundingValueLineWord struct {
 	Bbox BBox `json:"bbox" api:"required"`
 	// `[start, end)` UTF-8 byte span in the complete source property string
 	Span []any `json:"span" api:"required"`
+	// Set to 'glyph_advances' when supplied glyph advances positioned every character
+	// box. An absent marker leaves the positioning method unknown. Older outputs can
+	// omit it, and joined words can combine glyph-positioned and interpolated boxes.
+	//
+	// Any of "glyph_advances".
+	CharGeometry string `json:"char_geometry" api:"nullable"`
 	// Per-character grounding within the word, present when `granular_bboxes` includes
-	// 'char' (Agentic Plus only). Each box is an even split of the word box across the
-	// word's characters.
+	// 'char' (Agentic Plus only). Boxes follow the glyph advances when available,
+	// otherwise they divide the word box evenly.
 	Chars []FormFieldGroundingValueLineWordChar `json:"chars" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		Bbox        respjson.Field
-		Span        respjson.Field
-		Chars       respjson.Field
-		ExtraFields map[string]respjson.Field
-		raw         string
+		Bbox         respjson.Field
+		Span         respjson.Field
+		CharGeometry respjson.Field
+		Chars        respjson.Field
+		ExtraFields  map[string]respjson.Field
+		raw          string
 	} `json:"-"`
 }
 
@@ -2039,17 +2064,24 @@ type FormSectionGroundingIDLineWord struct {
 	Bbox BBox `json:"bbox" api:"required"`
 	// `[start, end)` UTF-8 byte span in the complete source property string
 	Span []any `json:"span" api:"required"`
+	// Set to 'glyph_advances' when supplied glyph advances positioned every character
+	// box. An absent marker leaves the positioning method unknown. Older outputs can
+	// omit it, and joined words can combine glyph-positioned and interpolated boxes.
+	//
+	// Any of "glyph_advances".
+	CharGeometry string `json:"char_geometry" api:"nullable"`
 	// Per-character grounding within the word, present when `granular_bboxes` includes
-	// 'char' (Agentic Plus only). Each box is an even split of the word box across the
-	// word's characters.
+	// 'char' (Agentic Plus only). Boxes follow the glyph advances when available,
+	// otherwise they divide the word box evenly.
 	Chars []FormSectionGroundingIDLineWordChar `json:"chars" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		Bbox        respjson.Field
-		Span        respjson.Field
-		Chars       respjson.Field
-		ExtraFields map[string]respjson.Field
-		raw         string
+		Bbox         respjson.Field
+		Span         respjson.Field
+		CharGeometry respjson.Field
+		Chars        respjson.Field
+		ExtraFields  map[string]respjson.Field
+		raw          string
 	} `json:"-"`
 }
 
@@ -2133,17 +2165,24 @@ type FormSectionGroundingLabelLineWord struct {
 	Bbox BBox `json:"bbox" api:"required"`
 	// `[start, end)` UTF-8 byte span in the complete source property string
 	Span []any `json:"span" api:"required"`
+	// Set to 'glyph_advances' when supplied glyph advances positioned every character
+	// box. An absent marker leaves the positioning method unknown. Older outputs can
+	// omit it, and joined words can combine glyph-positioned and interpolated boxes.
+	//
+	// Any of "glyph_advances".
+	CharGeometry string `json:"char_geometry" api:"nullable"`
 	// Per-character grounding within the word, present when `granular_bboxes` includes
-	// 'char' (Agentic Plus only). Each box is an even split of the word box across the
-	// word's characters.
+	// 'char' (Agentic Plus only). Boxes follow the glyph advances when available,
+	// otherwise they divide the word box evenly.
 	Chars []FormSectionGroundingLabelLineWordChar `json:"chars" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		Bbox        respjson.Field
-		Span        respjson.Field
-		Chars       respjson.Field
-		ExtraFields map[string]respjson.Field
-		raw         string
+		Bbox         respjson.Field
+		Span         respjson.Field
+		CharGeometry respjson.Field
+		Chars        respjson.Field
+		ExtraFields  map[string]respjson.Field
+		raw          string
 	} `json:"-"`
 }
 
@@ -2348,17 +2387,24 @@ type FormTableGroundingIDLineWord struct {
 	Bbox BBox `json:"bbox" api:"required"`
 	// `[start, end)` UTF-8 byte span in the complete source property string
 	Span []any `json:"span" api:"required"`
+	// Set to 'glyph_advances' when supplied glyph advances positioned every character
+	// box. An absent marker leaves the positioning method unknown. Older outputs can
+	// omit it, and joined words can combine glyph-positioned and interpolated boxes.
+	//
+	// Any of "glyph_advances".
+	CharGeometry string `json:"char_geometry" api:"nullable"`
 	// Per-character grounding within the word, present when `granular_bboxes` includes
-	// 'char' (Agentic Plus only). Each box is an even split of the word box across the
-	// word's characters.
+	// 'char' (Agentic Plus only). Boxes follow the glyph advances when available,
+	// otherwise they divide the word box evenly.
 	Chars []FormTableGroundingIDLineWordChar `json:"chars" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		Bbox        respjson.Field
-		Span        respjson.Field
-		Chars       respjson.Field
-		ExtraFields map[string]respjson.Field
-		raw         string
+		Bbox         respjson.Field
+		Span         respjson.Field
+		CharGeometry respjson.Field
+		Chars        respjson.Field
+		ExtraFields  map[string]respjson.Field
+		raw          string
 	} `json:"-"`
 }
 
@@ -2442,17 +2488,24 @@ type FormTableGroundingColumnLineWord struct {
 	Bbox BBox `json:"bbox" api:"required"`
 	// `[start, end)` UTF-8 byte span in the complete source property string
 	Span []any `json:"span" api:"required"`
+	// Set to 'glyph_advances' when supplied glyph advances positioned every character
+	// box. An absent marker leaves the positioning method unknown. Older outputs can
+	// omit it, and joined words can combine glyph-positioned and interpolated boxes.
+	//
+	// Any of "glyph_advances".
+	CharGeometry string `json:"char_geometry" api:"nullable"`
 	// Per-character grounding within the word, present when `granular_bboxes` includes
-	// 'char' (Agentic Plus only). Each box is an even split of the word box across the
-	// word's characters.
+	// 'char' (Agentic Plus only). Boxes follow the glyph advances when available,
+	// otherwise they divide the word box evenly.
 	Chars []FormTableGroundingColumnLineWordChar `json:"chars" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		Bbox        respjson.Field
-		Span        respjson.Field
-		Chars       respjson.Field
-		ExtraFields map[string]respjson.Field
-		raw         string
+		Bbox         respjson.Field
+		Span         respjson.Field
+		CharGeometry respjson.Field
+		Chars        respjson.Field
+		ExtraFields  map[string]respjson.Field
+		raw          string
 	} `json:"-"`
 }
 
@@ -2536,17 +2589,24 @@ type FormTableGroundingLabelLineWord struct {
 	Bbox BBox `json:"bbox" api:"required"`
 	// `[start, end)` UTF-8 byte span in the complete source property string
 	Span []any `json:"span" api:"required"`
+	// Set to 'glyph_advances' when supplied glyph advances positioned every character
+	// box. An absent marker leaves the positioning method unknown. Older outputs can
+	// omit it, and joined words can combine glyph-positioned and interpolated boxes.
+	//
+	// Any of "glyph_advances".
+	CharGeometry string `json:"char_geometry" api:"nullable"`
 	// Per-character grounding within the word, present when `granular_bboxes` includes
-	// 'char' (Agentic Plus only). Each box is an even split of the word box across the
-	// word's characters.
+	// 'char' (Agentic Plus only). Boxes follow the glyph advances when available,
+	// otherwise they divide the word box evenly.
 	Chars []FormTableGroundingLabelLineWordChar `json:"chars" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		Bbox        respjson.Field
-		Span        respjson.Field
-		Chars       respjson.Field
-		ExtraFields map[string]respjson.Field
-		raw         string
+		Bbox         respjson.Field
+		Span         respjson.Field
+		CharGeometry respjson.Field
+		Chars        respjson.Field
+		ExtraFields  map[string]respjson.Field
+		raw          string
 	} `json:"-"`
 }
 
@@ -2630,17 +2690,24 @@ type FormTableGroundingRowLineWord struct {
 	Bbox BBox `json:"bbox" api:"required"`
 	// `[start, end)` UTF-8 byte span in the complete source property string
 	Span []any `json:"span" api:"required"`
+	// Set to 'glyph_advances' when supplied glyph advances positioned every character
+	// box. An absent marker leaves the positioning method unknown. Older outputs can
+	// omit it, and joined words can combine glyph-positioned and interpolated boxes.
+	//
+	// Any of "glyph_advances".
+	CharGeometry string `json:"char_geometry" api:"nullable"`
 	// Per-character grounding within the word, present when `granular_bboxes` includes
-	// 'char' (Agentic Plus only). Each box is an even split of the word box across the
-	// word's characters.
+	// 'char' (Agentic Plus only). Boxes follow the glyph advances when available,
+	// otherwise they divide the word box evenly.
 	Chars []FormTableGroundingRowLineWordChar `json:"chars" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		Bbox        respjson.Field
-		Span        respjson.Field
-		Chars       respjson.Field
-		ExtraFields map[string]respjson.Field
-		raw         string
+		Bbox         respjson.Field
+		Span         respjson.Field
+		CharGeometry respjson.Field
+		Chars        respjson.Field
+		ExtraFields  map[string]respjson.Field
+		raw          string
 	} `json:"-"`
 }
 
@@ -3124,17 +3191,24 @@ type FormTextGroundingIDLineWord struct {
 	Bbox BBox `json:"bbox" api:"required"`
 	// `[start, end)` UTF-8 byte span in the complete source property string
 	Span []any `json:"span" api:"required"`
+	// Set to 'glyph_advances' when supplied glyph advances positioned every character
+	// box. An absent marker leaves the positioning method unknown. Older outputs can
+	// omit it, and joined words can combine glyph-positioned and interpolated boxes.
+	//
+	// Any of "glyph_advances".
+	CharGeometry string `json:"char_geometry" api:"nullable"`
 	// Per-character grounding within the word, present when `granular_bboxes` includes
-	// 'char' (Agentic Plus only). Each box is an even split of the word box across the
-	// word's characters.
+	// 'char' (Agentic Plus only). Boxes follow the glyph advances when available,
+	// otherwise they divide the word box evenly.
 	Chars []FormTextGroundingIDLineWordChar `json:"chars" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		Bbox        respjson.Field
-		Span        respjson.Field
-		Chars       respjson.Field
-		ExtraFields map[string]respjson.Field
-		raw         string
+		Bbox         respjson.Field
+		Span         respjson.Field
+		CharGeometry respjson.Field
+		Chars        respjson.Field
+		ExtraFields  map[string]respjson.Field
+		raw          string
 	} `json:"-"`
 }
 
@@ -3218,17 +3292,24 @@ type FormTextGroundingLabelLineWord struct {
 	Bbox BBox `json:"bbox" api:"required"`
 	// `[start, end)` UTF-8 byte span in the complete source property string
 	Span []any `json:"span" api:"required"`
+	// Set to 'glyph_advances' when supplied glyph advances positioned every character
+	// box. An absent marker leaves the positioning method unknown. Older outputs can
+	// omit it, and joined words can combine glyph-positioned and interpolated boxes.
+	//
+	// Any of "glyph_advances".
+	CharGeometry string `json:"char_geometry" api:"nullable"`
 	// Per-character grounding within the word, present when `granular_bboxes` includes
-	// 'char' (Agentic Plus only). Each box is an even split of the word box across the
-	// word's characters.
+	// 'char' (Agentic Plus only). Boxes follow the glyph advances when available,
+	// otherwise they divide the word box evenly.
 	Chars []FormTextGroundingLabelLineWordChar `json:"chars" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		Bbox        respjson.Field
-		Span        respjson.Field
-		Chars       respjson.Field
-		ExtraFields map[string]respjson.Field
-		raw         string
+		Bbox         respjson.Field
+		Span         respjson.Field
+		CharGeometry respjson.Field
+		Chars        respjson.Field
+		ExtraFields  map[string]respjson.Field
+		raw          string
 	} `json:"-"`
 }
 
@@ -3312,17 +3393,24 @@ type FormTextGroundingValueLineWord struct {
 	Bbox BBox `json:"bbox" api:"required"`
 	// `[start, end)` UTF-8 byte span in the complete source property string
 	Span []any `json:"span" api:"required"`
+	// Set to 'glyph_advances' when supplied glyph advances positioned every character
+	// box. An absent marker leaves the positioning method unknown. Older outputs can
+	// omit it, and joined words can combine glyph-positioned and interpolated boxes.
+	//
+	// Any of "glyph_advances".
+	CharGeometry string `json:"char_geometry" api:"nullable"`
 	// Per-character grounding within the word, present when `granular_bboxes` includes
-	// 'char' (Agentic Plus only). Each box is an even split of the word box across the
-	// word's characters.
+	// 'char' (Agentic Plus only). Boxes follow the glyph advances when available,
+	// otherwise they divide the word box evenly.
 	Chars []FormTextGroundingValueLineWordChar `json:"chars" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		Bbox        respjson.Field
-		Span        respjson.Field
-		Chars       respjson.Field
-		ExtraFields map[string]respjson.Field
-		raw         string
+		Bbox         respjson.Field
+		Span         respjson.Field
+		CharGeometry respjson.Field
+		Chars        respjson.Field
+		ExtraFields  map[string]respjson.Field
+		raw          string
 	} `json:"-"`
 }
 
@@ -4519,12 +4607,19 @@ type ParsingGetResponseImagesContentMetadataImage struct {
 	Category string `json:"category" api:"nullable"`
 	// MIME type of the image
 	ContentType string `json:"content_type" api:"nullable"`
+	// Layout class of the region a layout image was cut from: 'chart', 'table',
+	// 'image' or 'seal'. Null for other images.
+	Label string `json:"label" api:"nullable"`
 	// Presigned URL to download the image
 	PresignedURL string `json:"presigned_url" api:"nullable"`
 	// Deprecated: always returns None. Will be removed in a future release.
 	//
 	// Deprecated: deprecated
 	SizeBytes int64 `json:"size_bytes" api:"nullable"`
+	// Figure classes of the region a layout image was cut from, e.g. ['line_chart'] or
+	// ['logo']; empty when the region has no figure classification. Null for other
+	// images.
+	Sublabels []string `json:"sublabels" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Filename     respjson.Field
@@ -4532,8 +4627,10 @@ type ParsingGetResponseImagesContentMetadataImage struct {
 		Bbox         respjson.Field
 		Category     respjson.Field
 		ContentType  respjson.Field
+		Label        respjson.Field
 		PresignedURL respjson.Field
 		SizeBytes    respjson.Field
+		Sublabels    respjson.Field
 		ExtraFields  map[string]respjson.Field
 		raw          string
 	} `json:"-"`
@@ -4605,18 +4702,21 @@ type ParsingGetResponseItemsPageUnion struct {
 	PageWidth float64 `json:"page_width"`
 	Success   bool    `json:"success"`
 	// This field is from variant [ParsingGetResponseItemsPageStructuredResultPage].
+	ParseConcerns []ParsingGetResponseItemsPageStructuredResultPageParseConcern `json:"parse_concerns"`
+	// This field is from variant [ParsingGetResponseItemsPageStructuredResultPage].
 	Revisions []ParsingGetResponseItemsPageStructuredResultPageRevision `json:"revisions"`
 	// This field is from variant [ParsingGetResponseItemsPageFailedStructuredPage].
 	Error string `json:"error"`
 	JSON  struct {
-		Items      respjson.Field
-		PageHeight respjson.Field
-		PageNumber respjson.Field
-		PageWidth  respjson.Field
-		Success    respjson.Field
-		Revisions  respjson.Field
-		Error      respjson.Field
-		raw        string
+		Items         respjson.Field
+		PageHeight    respjson.Field
+		PageNumber    respjson.Field
+		PageWidth     respjson.Field
+		Success       respjson.Field
+		ParseConcerns respjson.Field
+		Revisions     respjson.Field
+		Error         respjson.Field
+		raw           string
 	} `json:"-"`
 }
 
@@ -4649,18 +4749,22 @@ type ParsingGetResponseItemsPageStructuredResultPage struct {
 	PageWidth float64 `json:"page_width" api:"required"`
 	// Success indicator
 	Success bool `json:"success" api:"required"`
+	// Quality concerns about page content outside any table (e.g.
+	// struck_text_not_marked, page_rows_not_in_output); absent when none were found
+	ParseConcerns []ParsingGetResponseItemsPageStructuredResultPageParseConcern `json:"parse_concerns" api:"nullable"`
 	// Extracted revisions and comments on the page
 	Revisions []ParsingGetResponseItemsPageStructuredResultPageRevision `json:"revisions" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		Items       respjson.Field
-		PageHeight  respjson.Field
-		PageNumber  respjson.Field
-		PageWidth   respjson.Field
-		Success     respjson.Field
-		Revisions   respjson.Field
-		ExtraFields map[string]respjson.Field
-		raw         string
+		Items         respjson.Field
+		PageHeight    respjson.Field
+		PageNumber    respjson.Field
+		PageWidth     respjson.Field
+		Success       respjson.Field
+		ParseConcerns respjson.Field
+		Revisions     respjson.Field
+		ExtraFields   map[string]respjson.Field
+		raw           string
 	} `json:"-"`
 }
 
@@ -4863,6 +4967,29 @@ type ParsingGetResponseItemsPageStructuredResultPageItemUnionItems struct {
 }
 
 func (r *ParsingGetResponseItemsPageStructuredResultPageItemUnionItems) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ParsingGetResponseItemsPageStructuredResultPageParseConcern struct {
+	// Human-readable details about the concern
+	Details string `json:"details" api:"required"`
+	// Type of parse concern (e.g. header_value_type_mismatch,
+	// inconsistent_row_cell_count)
+	Type string `json:"type" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Details     respjson.Field
+		Type        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ParsingGetResponseItemsPageStructuredResultPageParseConcern) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ParsingGetResponseItemsPageStructuredResultPageParseConcern) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -5372,42 +5499,45 @@ func (r *ParsingGetResponseTextPage) UnmarshalJSON(data []byte) error {
 type ParsingListVersionsResponse struct {
 	// Versions for the agentic tier
 	//
-	// Any of "2026-11-09", "2026-11-05", "2026-10-30", "2026-10-16", "2026-10-15",
-	// "2026-09-29", "2026-09-28", "2026-09-24", "2026-09-13", "2026-09-09",
-	// "2026-09-07", "2026-08-19", "2026-07-24", "2026-07-23", "2026-07-15",
-	// "2026-06-18", "2026-06-11", "2026-06-04", "2026-06-01", "2026-05-26",
-	// "2026-05-21", "2026-05-20", "2026-05-19", "2026-05-13", "2026-05-11",
-	// "2026-05-06", "2026-05-04", "2026-04-27", "2026-04-22", "2026-04-09",
-	// "2026-04-06", "2026-04-02", "2026-03-31", "2026-03-30", "2026-03-27",
-	// "2026-03-25", "2026-03-23", "2026-03-22", "2026-03-20", "2026-03-11",
-	// "2026-03-10", "2026-03-09", "2026-03-03", "2026-03-02", "2026-02-26",
-	// "2026-02-24", "2026-01-30", "2026-01-22", "2026-01-21", "2026-01-16",
-	// "2026-01-08", "2025-12-31", "2025-12-18", "2025-12-11".
+	// Any of "2026-12-01", "2026-11-30", "2026-11-22", "2026-11-09", "2026-11-05",
+	// "2026-10-30", "2026-10-16", "2026-10-15", "2026-09-29", "2026-09-28",
+	// "2026-09-24", "2026-09-13", "2026-09-09", "2026-09-07", "2026-08-19",
+	// "2026-07-24", "2026-07-23", "2026-07-15", "2026-06-18", "2026-06-11",
+	// "2026-06-04", "2026-06-01", "2026-05-26", "2026-05-21", "2026-05-20",
+	// "2026-05-19", "2026-05-13", "2026-05-11", "2026-05-06", "2026-05-04",
+	// "2026-04-27", "2026-04-22", "2026-04-09", "2026-04-06", "2026-04-02",
+	// "2026-03-31", "2026-03-30", "2026-03-27", "2026-03-25", "2026-03-23",
+	// "2026-03-22", "2026-03-20", "2026-03-11", "2026-03-10", "2026-03-09",
+	// "2026-03-03", "2026-03-02", "2026-02-26", "2026-02-24", "2026-01-30",
+	// "2026-01-22", "2026-01-21", "2026-01-16", "2026-01-08", "2025-12-31",
+	// "2025-12-18", "2025-12-11".
 	Agentic []string `json:"agentic" api:"required"`
 	// Versions for the agentic_plus tier
 	//
-	// Any of "2026-11-19", "2026-11-18", "2026-11-17", "2026-11-16", "2026-11-11",
-	// "2026-11-10", "2026-11-07", "2026-11-02", "2026-10-28", "2026-10-26",
-	// "2026-10-20", "2026-09-28", "2026-09-24", "2026-09-11", "2026-08-19",
-	// "2026-07-08", "2026-06-18", "2026-06-11", "2026-06-04", "2026-06-01",
-	// "2026-05-26", "2026-05-21", "2026-05-20", "2026-05-19", "2026-05-11",
-	// "2026-05-06", "2026-05-04", "2026-05-01", "2026-04-27", "2026-04-19",
-	// "2026-04-14", "2026-04-09", "2026-04-02", "2026-03-31", "2026-03-26",
-	// "2026-03-25", "2026-03-22", "2026-03-20", "2026-03-17", "2026-03-12",
-	// "2026-03-10", "2026-03-09", "2026-03-02", "2026-02-26", "2026-02-24",
-	// "2026-01-30", "2026-01-29", "2026-01-24", "2026-01-22", "2026-01-21",
-	// "2026-01-16", "2025-12-31", "2025-12-18", "2025-12-11".
+	// Any of "2026-11-30", "2026-11-27", "2026-11-26", "2026-11-19", "2026-11-18",
+	// "2026-11-17", "2026-11-16", "2026-11-11", "2026-11-10", "2026-11-07",
+	// "2026-11-02", "2026-10-28", "2026-10-26", "2026-10-20", "2026-09-28",
+	// "2026-09-24", "2026-09-11", "2026-08-19", "2026-07-08", "2026-06-18",
+	// "2026-06-11", "2026-06-04", "2026-06-01", "2026-05-26", "2026-05-21",
+	// "2026-05-20", "2026-05-19", "2026-05-11", "2026-05-06", "2026-05-04",
+	// "2026-05-01", "2026-04-27", "2026-04-19", "2026-04-14", "2026-04-09",
+	// "2026-04-02", "2026-03-31", "2026-03-26", "2026-03-25", "2026-03-22",
+	// "2026-03-20", "2026-03-17", "2026-03-12", "2026-03-10", "2026-03-09",
+	// "2026-03-02", "2026-02-26", "2026-02-24", "2026-01-30", "2026-01-29",
+	// "2026-01-24", "2026-01-22", "2026-01-21", "2026-01-16", "2025-12-31",
+	// "2025-12-18", "2025-12-11".
 	AgenticPlus []string `json:"agentic_plus" api:"required"`
 	// Versions for the cost_effective tier
 	//
-	// Any of "2026-11-09", "2026-11-05", "2026-10-30", "2026-09-28", "2026-08-19",
-	// "2026-08-11", "2026-08-08", "2026-07-23", "2026-06-26", "2026-06-18",
-	// "2026-06-17", "2026-06-11", "2026-06-08", "2026-06-05", "2026-05-28",
-	// "2026-04-09", "2026-03-31", "2026-03-27", "2026-03-25".
+	// Any of "2026-12-01", "2026-11-30", "2026-11-24", "2026-11-22", "2026-11-09",
+	// "2026-11-05", "2026-10-30", "2026-09-28", "2026-08-19", "2026-08-11",
+	// "2026-08-08", "2026-07-23", "2026-06-26", "2026-06-18", "2026-06-17",
+	// "2026-06-11", "2026-06-08", "2026-06-05", "2026-05-28", "2026-04-09",
+	// "2026-03-31", "2026-03-27", "2026-03-25".
 	CostEffective []string `json:"cost_effective" api:"required"`
 	// Versions for the fast tier
 	//
-	// Any of "2026-11-12", "2026-06-15", "2025-12-11".
+	// Any of "2026-11-30", "2026-11-12", "2026-06-15", "2025-12-11".
 	Fast []string `json:"fast" api:"required"`
 	// Version `latest` currently resolves to, per tier
 	Latest ParsingListVersionsResponseLatest `json:"latest" api:"required"`
@@ -5466,10 +5596,10 @@ type ParsingNewParams struct {
 	//
 	// Current `latest` by tier:
 	//
-	// - `fast`: `2026-11-12`
-	// - `cost_effective`: `2026-11-09`
-	// - `agentic`: `2026-11-09`
-	// - `agentic_plus`: `2026-11-19`
+	// - `fast`: `2026-11-30`
+	// - `cost_effective`: `2026-12-01`
+	// - `agentic`: `2026-12-01`
+	// - `agentic_plus`: `2026-11-30`
 	//
 	// Full list: `GET /api/v2/parse/versions`.
 	Version        ParsingNewParamsVersion `json:"version,omitzero" api:"required"`
@@ -5562,19 +5692,18 @@ const (
 //
 // Current `latest` by tier:
 //
-// - `fast`: `2026-11-12`
-// - `cost_effective`: `2026-11-09`
-// - `agentic`: `2026-11-09`
-// - `agentic_plus`: `2026-11-19`
+// - `fast`: `2026-11-30`
+// - `cost_effective`: `2026-12-01`
+// - `agentic`: `2026-12-01`
+// - `agentic_plus`: `2026-11-30`
 //
 // Full list: `GET /api/v2/parse/versions`.
 type ParsingNewParamsVersion string
 
 const (
 	ParsingNewParamsVersionLatest     ParsingNewParamsVersion = "latest"
-	ParsingNewParamsVersion2026_11_19 ParsingNewParamsVersion = "2026-11-19"
-	ParsingNewParamsVersion2026_11_12 ParsingNewParamsVersion = "2026-11-12"
-	ParsingNewParamsVersion2026_11_09 ParsingNewParamsVersion = "2026-11-09"
+	ParsingNewParamsVersion2026_12_01 ParsingNewParamsVersion = "2026-12-01"
+	ParsingNewParamsVersion2026_11_30 ParsingNewParamsVersion = "2026-11-30"
 )
 
 // Options for AI-powered parsing tiers (cost_effective, agentic, agentic_plus).
@@ -5735,6 +5864,10 @@ type ParsingNewParamsOutputOptions struct {
 	// Extract the printed page number as it appears in the document (e.g., 'Page 5 of
 	// 10', 'v', 'A-3'). Useful for referencing original page numbers
 	ExtractPrintedPageNumber param.Opt[bool] `json:"extract_printed_page_number,omitzero"`
+	// Most rows in one table of a sheet, its repeated header row included. A longer
+	// sheet comes back split across consecutive pages, each starting with the sheet's
+	// first row as its header. Applies to spreadsheet inputs (CSV, TSV, XLSX)
+	MaxRowsPerTable param.Opt[int64] `json:"max_rows_per_table,omitzero"`
 	// Save a PDF copy of the parsed document, retrievable via
 	// `expand=output_pdf_content_metadata`. Not produced for spreadsheet, plain-text,
 	// or audio inputs
@@ -6193,10 +6326,10 @@ type ParsingNewParamsProcessingOptionsAutoModeConfigurationParsingConf struct {
 	//
 	// Current `latest` by tier:
 	//
-	// - `fast`: `2026-11-12`
-	// - `cost_effective`: `2026-11-09`
-	// - `agentic`: `2026-11-09`
-	// - `agentic_plus`: `2026-11-19`
+	// - `fast`: `2026-11-30`
+	// - `cost_effective`: `2026-12-01`
+	// - `agentic`: `2026-12-01`
+	// - `agentic_plus`: `2026-11-30`
 	//
 	// Full list: `GET /api/v2/parse/versions`.
 	Version string `json:"version,omitzero"`

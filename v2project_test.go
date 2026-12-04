@@ -27,6 +27,7 @@ func TestV2ProjectListWithOptionalParams(t *testing.T) {
 		option.WithAPIKey("My API Key"),
 	)
 	_, err := client.V2Projects.List(context.TODO(), llamacloud.V2ProjectListParams{
+		ExternalID:     llamacloud.String("external_id"),
 		Name:           llamacloud.String("name"),
 		OrganizationID: llamacloud.String("organization_id"),
 		PageSize:       llamacloud.Int(1),
