@@ -136,6 +136,28 @@ func (r *SplitService) Get(ctx context.Context, splitJobID string, query SplitGe
 	return res, err
 }
 
+// Get a split job once it reaches a status (long-polling).
+//
+// The request stays open until the job reaches `condition` or `timeout_seconds`
+// passes, then returns the job as `GET /split/jobs/{split_job_id}` does.
+// `terminal` (the default) waits for completed, failed or cancelled; `processing`
+// returns once the job has started or finished.
+//
+// The `X-Wait-Outcome` header says why the request ended: `met` when the job
+// reached the condition, `timeout` when the wait ended before the job got there
+// (send the request again to keep waiting), and `skipped` when the server answered
+// without waiting (pause a second or two before asking again).
+func (r *SplitService) GetCompletion(ctx context.Context, splitJobID string, query SplitGetCompletionParams, opts ...option.RequestOption) (res *SplitGetCompletionResponse, err error) {
+	opts = slices.Concat(r.options, opts)
+	if splitJobID == "" {
+		err = errors.New("missing required split_job_id parameter")
+		return nil, err
+	}
+	path := fmt.Sprintf("api/v1/split/jobs/%s/completion", url.PathEscape(splitJobID))
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodGet, path, query, &res, opts...)
+	return res, err
+}
+
 // A split job.
 type SplitNewResponse struct {
 	// Unique identifier for the split job.
@@ -730,6 +752,154 @@ func (r *SplitGetResponseWarning) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
+// A split job.
+type SplitGetCompletionResponse struct {
+	// Unique identifier for the split job.
+	ID string `json:"id" api:"required"`
+	// Categories used for splitting.
+	Categories []SplitCategory `json:"categories" api:"required"`
+	// Whether the input was a file or parse job
+	//
+	// Any of "file_id", "parse_job_id", "url".
+	DocumentInputType SplitGetCompletionResponseDocumentInputType `json:"document_input_type" api:"required"`
+	// File ID or parse job ID
+	FileInput string `json:"file_input" api:"required"`
+	// Project this job belongs to.
+	ProjectID string `json:"project_id" api:"required"`
+	// Current job status. Valid values are: pending, processing, completed, failed,
+	// cancelled.
+	Status string `json:"status" api:"required"`
+	// User who created this job.
+	UserID string `json:"user_id" api:"required"`
+	// Split version used for this job.
+	Version string `json:"version" api:"required"`
+	// Split configuration ID used for this job.
+	ConfigurationID string `json:"configuration_id" api:"nullable"`
+	// Creation datetime
+	CreatedAt time.Time `json:"created_at" api:"nullable" format:"date-time"`
+	// Error message if the job failed.
+	ErrorMessage string `json:"error_message" api:"nullable"`
+	// Saved parse configuration ID requested for this job, if any.
+	ParseConfigID string `json:"parse_config_id" api:"nullable"`
+	// Parse tier requested for this job, if any.
+	ParseTier string `json:"parse_tier" api:"nullable"`
+	// Result of a completed split job.
+	Result SplitResultResponse `json:"result" api:"nullable"`
+	// Strategy used for splitting.
+	SplittingStrategy SplitGetCompletionResponseSplittingStrategy `json:"splitting_strategy"`
+	// Page selection requested for this job, if any.
+	TargetPages string `json:"target_pages" api:"nullable"`
+	// Idempotency key scoped to the project, if one was provided.
+	TransactionID string `json:"transaction_id" api:"nullable"`
+	// Update datetime
+	UpdatedAt time.Time `json:"updated_at" api:"nullable" format:"date-time"`
+	// Advisory findings about the categories this job uses; empty when none.
+	Warnings []SplitGetCompletionResponseWarning `json:"warnings"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ID                respjson.Field
+		Categories        respjson.Field
+		DocumentInputType respjson.Field
+		FileInput         respjson.Field
+		ProjectID         respjson.Field
+		Status            respjson.Field
+		UserID            respjson.Field
+		Version           respjson.Field
+		ConfigurationID   respjson.Field
+		CreatedAt         respjson.Field
+		ErrorMessage      respjson.Field
+		ParseConfigID     respjson.Field
+		ParseTier         respjson.Field
+		Result            respjson.Field
+		SplittingStrategy respjson.Field
+		TargetPages       respjson.Field
+		TransactionID     respjson.Field
+		UpdatedAt         respjson.Field
+		Warnings          respjson.Field
+		ExtraFields       map[string]respjson.Field
+		raw               string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r SplitGetCompletionResponse) RawJSON() string { return r.JSON.raw }
+func (r *SplitGetCompletionResponse) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Whether the input was a file or parse job
+type SplitGetCompletionResponseDocumentInputType string
+
+const (
+	SplitGetCompletionResponseDocumentInputTypeFileID     SplitGetCompletionResponseDocumentInputType = "file_id"
+	SplitGetCompletionResponseDocumentInputTypeParseJobID SplitGetCompletionResponseDocumentInputType = "parse_job_id"
+	SplitGetCompletionResponseDocumentInputTypeURL        SplitGetCompletionResponseDocumentInputType = "url"
+)
+
+// Strategy used for splitting.
+type SplitGetCompletionResponseSplittingStrategy struct {
+	// Controls handling of pages that don't match any category. 'include': pages can
+	// be grouped as 'uncategorized' and included in results. 'forbid': all pages must
+	// be assigned to a defined category. 'omit': pages can be classified as
+	// 'uncategorized' but are excluded from results.
+	//
+	// Any of "forbid", "include", "omit".
+	AllowUncategorized string `json:"allow_uncategorized"`
+	// Free-form guidance for where segment boundaries are placed.
+	CustomInstructions string `json:"custom_instructions" api:"nullable"`
+	// Minimum pages per segment. Shorter segments are merged into an adjacent segment;
+	// 1 disables merging.
+	MinPagesPerSplit int64 `json:"min_pages_per_split"`
+	// Where a new segment starts: document at each new document, category wherever the
+	// category changes. Unset means document. category requires version 1.3.0 or
+	// later.
+	//
+	// Any of "category", "document".
+	SegmentBoundary string `json:"segment_boundary" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		AllowUncategorized respjson.Field
+		CustomInstructions respjson.Field
+		MinPagesPerSplit   respjson.Field
+		SegmentBoundary    respjson.Field
+		ExtraFields        map[string]respjson.Field
+		raw                string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r SplitGetCompletionResponseSplittingStrategy) RawJSON() string { return r.JSON.raw }
+func (r *SplitGetCompletionResponseSplittingStrategy) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Advisory finding about split categories; the job still runs.
+type SplitGetCompletionResponseWarning struct {
+	// Names of the categories the warning concerns.
+	CategoryNames []string `json:"category_names" api:"required"`
+	// Rule that produced the warning.
+	//
+	// Any of "catch_all_category", "missing_description",
+	// "near_duplicate_description", "near_duplicate_name".
+	Code string `json:"code" api:"required"`
+	// What is ambiguous and how to fix it.
+	Message string `json:"message" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		CategoryNames respjson.Field
+		Code          respjson.Field
+		Message       respjson.Field
+		ExtraFields   map[string]respjson.Field
+		raw           string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r SplitGetCompletionResponseWarning) RawJSON() string { return r.JSON.raw }
+func (r *SplitGetCompletionResponseWarning) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 type SplitNewParams struct {
 	// File ID or parse job ID
 	FileInput      string            `json:"file_input" api:"required"`
@@ -966,3 +1136,32 @@ func (r SplitGetParams) URLQuery() (v url.Values, err error) {
 		NestedFormat: apiquery.NestedQueryFormatBrackets,
 	})
 }
+
+type SplitGetCompletionParams struct {
+	OrganizationID param.Opt[string] `query:"organization_id,omitzero" format:"uuid" json:"-"`
+	ProjectID      param.Opt[string] `query:"project_id,omitzero" format:"uuid" json:"-"`
+	// Longest time to hold the request, in seconds. The server may answer sooner.
+	TimeoutSeconds param.Opt[float64] `query:"timeout_seconds,omitzero" json:"-"`
+	// How far along the job must be for the request to answer.
+	//
+	// Any of "processing", "terminal".
+	Condition SplitGetCompletionParamsCondition `query:"condition,omitzero" json:"-"`
+	paramObj
+}
+
+// URLQuery serializes [SplitGetCompletionParams]'s query parameters as
+// `url.Values`.
+func (r SplitGetCompletionParams) URLQuery() (v url.Values, err error) {
+	return apiquery.MarshalWithSettings(r, apiquery.QuerySettings{
+		ArrayFormat:  apiquery.ArrayQueryFormatRepeat,
+		NestedFormat: apiquery.NestedQueryFormatBrackets,
+	})
+}
+
+// How far along the job must be for the request to answer.
+type SplitGetCompletionParamsCondition string
+
+const (
+	SplitGetCompletionParamsConditionProcessing SplitGetCompletionParamsCondition = "processing"
+	SplitGetCompletionParamsConditionTerminal   SplitGetCompletionParamsCondition = "terminal"
+)
