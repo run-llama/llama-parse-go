@@ -1335,8 +1335,8 @@ type ParseV2ParametersResp struct {
 	// Current `latest` by tier:
 	//
 	// - `fast`: `2026-11-30`
-	// - `cost_effective`: `2026-12-01`
-	// - `agentic`: `2026-12-01`
+	// - `cost_effective`: `2026-12-07`
+	// - `agentic`: `2026-12-07`
 	// - `agentic_plus`: `2026-11-30`
 	//
 	// Full list: `GET /api/v2/parse/versions`.
@@ -1433,8 +1433,8 @@ const (
 // Current `latest` by tier:
 //
 // - `fast`: `2026-11-30`
-// - `cost_effective`: `2026-12-01`
-// - `agentic`: `2026-12-01`
+// - `cost_effective`: `2026-12-07`
+// - `agentic`: `2026-12-07`
 // - `agentic_plus`: `2026-11-30`
 //
 // Full list: `GET /api/v2/parse/versions`.
@@ -1442,7 +1442,7 @@ type ParseV2ParametersVersion string
 
 const (
 	ParseV2ParametersVersionLatest     ParseV2ParametersVersion = "latest"
-	ParseV2ParametersVersion2026_12_01 ParseV2ParametersVersion = "2026-12-01"
+	ParseV2ParametersVersion2026_12_07 ParseV2ParametersVersion = "2026-12-07"
 	ParseV2ParametersVersion2026_11_30 ParseV2ParametersVersion = "2026-11-30"
 )
 
@@ -1611,6 +1611,12 @@ type ParseV2ParametersInputOptionsSpreadsheetResp struct {
 	// Detect and extract multiple tables within a single sheet. Useful when
 	// spreadsheets contain several data regions separated by blank rows/columns
 	DetectSubTablesInSheets bool `json:"detect_sub_tables_in_sheets" api:"nullable"`
+	// Keep cell styling from .xlsx, .xlsm and .xls sheets. Bold, italic, strikethrough
+	// and underline are marked in table cells: &lt;b&gt;, &lt;i&gt;, &lt;s&gt;,
+	// &lt;u&gt; in HTML tables, which also carry text and background colors as the
+	// cell's style, and \*_, _, ~~, &lt;u&gt; in Markdown tables. Every styled cell is
+	// also listed on table items as cell_styles
+	ExtractCellStyles bool `json:"extract_cell_styles" api:"nullable"`
 	// Compute formula results instead of extracting formula text. Use when you need
 	// calculated values rather than formula definitions
 	ForceFormulaComputationInSheets bool `json:"force_formula_computation_in_sheets" api:"nullable"`
@@ -1620,6 +1626,7 @@ type ParseV2ParametersInputOptionsSpreadsheetResp struct {
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		DetectSubTablesInSheets         respjson.Field
+		ExtractCellStyles               respjson.Field
 		ForceFormulaComputationInSheets respjson.Field
 		IncludeHiddenSheets             respjson.Field
 		ExtraFields                     map[string]respjson.Field
@@ -2184,8 +2191,8 @@ type ParseV2ParametersProcessingOptionsAutoModeConfigurationParsingConfResp stru
 	// Current `latest` by tier:
 	//
 	// - `fast`: `2026-11-30`
-	// - `cost_effective`: `2026-12-01`
-	// - `agentic`: `2026-12-01`
+	// - `cost_effective`: `2026-12-07`
+	// - `agentic`: `2026-12-07`
 	// - `agentic_plus`: `2026-11-30`
 	//
 	// Full list: `GET /api/v2/parse/versions`.
@@ -3291,8 +3298,8 @@ type ParseV2Parameters struct {
 	// Current `latest` by tier:
 	//
 	// - `fast`: `2026-11-30`
-	// - `cost_effective`: `2026-12-01`
-	// - `agentic`: `2026-12-01`
+	// - `cost_effective`: `2026-12-07`
+	// - `agentic`: `2026-12-07`
 	// - `agentic_plus`: `2026-11-30`
 	//
 	// Full list: `GET /api/v2/parse/versions`.
@@ -3485,6 +3492,12 @@ type ParseV2ParametersInputOptionsSpreadsheet struct {
 	// Detect and extract multiple tables within a single sheet. Useful when
 	// spreadsheets contain several data regions separated by blank rows/columns
 	DetectSubTablesInSheets param.Opt[bool] `json:"detect_sub_tables_in_sheets,omitzero"`
+	// Keep cell styling from .xlsx, .xlsm and .xls sheets. Bold, italic, strikethrough
+	// and underline are marked in table cells: &lt;b&gt;, &lt;i&gt;, &lt;s&gt;,
+	// &lt;u&gt; in HTML tables, which also carry text and background colors as the
+	// cell's style, and \*_, _, ~~, &lt;u&gt; in Markdown tables. Every styled cell is
+	// also listed on table items as cell_styles
+	ExtractCellStyles param.Opt[bool] `json:"extract_cell_styles,omitzero"`
 	// Compute formula results instead of extracting formula text. Use when you need
 	// calculated values rather than formula definitions
 	ForceFormulaComputationInSheets param.Opt[bool] `json:"force_formula_computation_in_sheets,omitzero"`
@@ -3970,8 +3983,8 @@ type ParseV2ParametersProcessingOptionsAutoModeConfigurationParsingConf struct {
 	// Current `latest` by tier:
 	//
 	// - `fast`: `2026-11-30`
-	// - `cost_effective`: `2026-12-01`
-	// - `agentic`: `2026-12-01`
+	// - `cost_effective`: `2026-12-07`
+	// - `agentic`: `2026-12-07`
 	// - `agentic_plus`: `2026-11-30`
 	//
 	// Full list: `GET /api/v2/parse/versions`.

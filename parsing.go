@@ -329,6 +329,8 @@ type FooterItemItemUnion struct {
 	// This field is from variant [TableItem].
 	Rows [][]*TableItemRowUnion `json:"rows"`
 	// This field is from variant [TableItem].
+	CellStyles []TableItemCellStyle `json:"cell_styles"`
+	// This field is from variant [TableItem].
 	MergedFromPages []int64 `json:"merged_from_pages"`
 	// This field is from variant [TableItem].
 	MergedIntoPage int64 `json:"merged_into_page"`
@@ -349,6 +351,7 @@ type FooterItemItemUnion struct {
 		Csv             respjson.Field
 		HTML            respjson.Field
 		Rows            respjson.Field
+		CellStyles      respjson.Field
 		MergedFromPages respjson.Field
 		MergedIntoPage  respjson.Field
 		ParseConcerns   respjson.Field
@@ -3530,6 +3533,8 @@ type HeaderItemItemUnion struct {
 	// This field is from variant [TableItem].
 	Rows [][]*TableItemRowUnion `json:"rows"`
 	// This field is from variant [TableItem].
+	CellStyles []TableItemCellStyle `json:"cell_styles"`
+	// This field is from variant [TableItem].
 	MergedFromPages []int64 `json:"merged_from_pages"`
 	// This field is from variant [TableItem].
 	MergedIntoPage int64 `json:"merged_into_page"`
@@ -3550,6 +3555,7 @@ type HeaderItemItemUnion struct {
 		Csv             respjson.Field
 		HTML            respjson.Field
 		Rows            respjson.Field
+		CellStyles      respjson.Field
 		MergedFromPages respjson.Field
 		MergedIntoPage  respjson.Field
 		ParseConcerns   respjson.Field
@@ -3964,6 +3970,9 @@ type TableItem struct {
 	Rows [][]*TableItemRowUnion `json:"rows" api:"required"`
 	// List of bounding boxes
 	Bbox []BBox `json:"bbox" api:"nullable"`
+	// Spreadsheet tables with input_options.spreadsheet.extract_cell_styles: each
+	// styled cell by address, with its text and background colors
+	CellStyles []TableItemCellStyle `json:"cell_styles" api:"nullable"`
 	// List of page numbers with tables that were merged into this table (e.g., [1, 2,
 	// 3, 4])
 	MergedFromPages []int64 `json:"merged_from_pages" api:"nullable"`
@@ -3984,6 +3993,7 @@ type TableItem struct {
 		Md              respjson.Field
 		Rows            respjson.Field
 		Bbox            respjson.Field
+		CellStyles      respjson.Field
 		MergedFromPages respjson.Field
 		MergedIntoPage  respjson.Field
 		ParseConcerns   respjson.Field
@@ -4032,6 +4042,78 @@ func (u TableItemRowUnion) AsFloat() (v float64) {
 func (u TableItemRowUnion) RawJSON() string { return u.JSON.raw }
 
 func (r *TableItemRowUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// A styled spreadsheet cell: the facts that differ from Excel's default look.
+type TableItemCellStyle struct {
+	// Cell address in the sheet, e.g. 'B3'
+	Cell string `json:"cell" api:"required"`
+	// Cell fill color as lowercase #rrggbb, when the cell is filled
+	BackgroundColor string `json:"background_color" api:"nullable"`
+	// Bold text
+	Bold bool `json:"bold" api:"nullable"`
+	// Text color as lowercase #rrggbb, when not the default black
+	Color string `json:"color" api:"nullable"`
+	// Italic text
+	Italic bool `json:"italic" api:"nullable"`
+	// A rich-text cell's runs, in order, when parts of its text differ in look
+	Runs []TableItemCellStyleRun `json:"runs" api:"nullable"`
+	// Struck-through text
+	Strikethrough bool `json:"strikethrough" api:"nullable"`
+	// Underlined text
+	Underline bool `json:"underline" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Cell            respjson.Field
+		BackgroundColor respjson.Field
+		Bold            respjson.Field
+		Color           respjson.Field
+		Italic          respjson.Field
+		Runs            respjson.Field
+		Strikethrough   respjson.Field
+		Underline       respjson.Field
+		ExtraFields     map[string]respjson.Field
+		raw             string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r TableItemCellStyle) RawJSON() string { return r.JSON.raw }
+func (r *TableItemCellStyle) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// One run of a rich-text spreadsheet cell: its text and the font it shows.
+type TableItemCellStyleRun struct {
+	// The run's text
+	Text string `json:"text" api:"required"`
+	// Bold text
+	Bold bool `json:"bold" api:"nullable"`
+	// Text color as lowercase #rrggbb, when not the default black
+	Color string `json:"color" api:"nullable"`
+	// Italic text
+	Italic bool `json:"italic" api:"nullable"`
+	// Struck-through text
+	Strikethrough bool `json:"strikethrough" api:"nullable"`
+	// Underlined text
+	Underline bool `json:"underline" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Text          respjson.Field
+		Bold          respjson.Field
+		Color         respjson.Field
+		Italic        respjson.Field
+		Strikethrough respjson.Field
+		Underline     respjson.Field
+		ExtraFields   map[string]respjson.Field
+		raw           string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r TableItemCellStyleRun) RawJSON() string { return r.JSON.raw }
+func (r *TableItemCellStyleRun) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -4832,6 +4914,8 @@ type ParsingGetResponseItemsPageStructuredResultPageItemUnion struct {
 	// This field is from variant [TableItem].
 	Rows [][]*TableItemRowUnion `json:"rows"`
 	// This field is from variant [TableItem].
+	CellStyles []TableItemCellStyle `json:"cell_styles"`
+	// This field is from variant [TableItem].
 	MergedFromPages []int64 `json:"merged_from_pages"`
 	// This field is from variant [TableItem].
 	MergedIntoPage int64 `json:"merged_into_page"`
@@ -4852,6 +4936,7 @@ type ParsingGetResponseItemsPageStructuredResultPageItemUnion struct {
 		Csv             respjson.Field
 		HTML            respjson.Field
 		Rows            respjson.Field
+		CellStyles      respjson.Field
 		MergedFromPages respjson.Field
 		MergedIntoPage  respjson.Field
 		ParseConcerns   respjson.Field
@@ -6014,6 +6099,8 @@ type ParsingGetCompletionResponseItemsPageStructuredResultPageItemUnion struct {
 	// This field is from variant [TableItem].
 	Rows [][]*TableItemRowUnion `json:"rows"`
 	// This field is from variant [TableItem].
+	CellStyles []TableItemCellStyle `json:"cell_styles"`
+	// This field is from variant [TableItem].
 	MergedFromPages []int64 `json:"merged_from_pages"`
 	// This field is from variant [TableItem].
 	MergedIntoPage int64 `json:"merged_into_page"`
@@ -6034,6 +6121,7 @@ type ParsingGetCompletionResponseItemsPageStructuredResultPageItemUnion struct {
 		Csv             respjson.Field
 		HTML            respjson.Field
 		Rows            respjson.Field
+		CellStyles      respjson.Field
 		MergedFromPages respjson.Field
 		MergedIntoPage  respjson.Field
 		ParseConcerns   respjson.Field
@@ -6722,18 +6810,18 @@ func (r *ParsingGetCompletionResponseTextPage) UnmarshalJSON(data []byte) error 
 type ParsingListVersionsResponse struct {
 	// Versions for the agentic tier
 	//
-	// Any of "2026-12-01", "2026-11-30", "2026-11-22", "2026-11-09", "2026-11-05",
-	// "2026-10-30", "2026-10-16", "2026-10-15", "2026-09-29", "2026-09-28",
-	// "2026-09-24", "2026-09-13", "2026-09-09", "2026-09-07", "2026-08-19",
-	// "2026-07-24", "2026-07-23", "2026-07-15", "2026-06-18", "2026-06-11",
-	// "2026-06-04", "2026-06-01", "2026-05-26", "2026-05-21", "2026-05-20",
-	// "2026-05-19", "2026-05-13", "2026-05-11", "2026-05-06", "2026-05-04",
-	// "2026-04-27", "2026-04-22", "2026-04-09", "2026-04-06", "2026-04-02",
-	// "2026-03-31", "2026-03-30", "2026-03-27", "2026-03-25", "2026-03-23",
-	// "2026-03-22", "2026-03-20", "2026-03-11", "2026-03-10", "2026-03-09",
-	// "2026-03-03", "2026-03-02", "2026-02-26", "2026-02-24", "2026-01-30",
-	// "2026-01-22", "2026-01-21", "2026-01-16", "2026-01-08", "2025-12-31",
-	// "2025-12-18", "2025-12-11".
+	// Any of "2026-12-07", "2026-12-01", "2026-11-30", "2026-11-22", "2026-11-09",
+	// "2026-11-05", "2026-10-30", "2026-10-16", "2026-10-15", "2026-09-29",
+	// "2026-09-28", "2026-09-24", "2026-09-13", "2026-09-09", "2026-09-07",
+	// "2026-08-19", "2026-07-24", "2026-07-23", "2026-07-15", "2026-06-18",
+	// "2026-06-11", "2026-06-04", "2026-06-01", "2026-05-26", "2026-05-21",
+	// "2026-05-20", "2026-05-19", "2026-05-13", "2026-05-11", "2026-05-06",
+	// "2026-05-04", "2026-04-27", "2026-04-22", "2026-04-09", "2026-04-06",
+	// "2026-04-02", "2026-03-31", "2026-03-30", "2026-03-27", "2026-03-25",
+	// "2026-03-23", "2026-03-22", "2026-03-20", "2026-03-11", "2026-03-10",
+	// "2026-03-09", "2026-03-03", "2026-03-02", "2026-02-26", "2026-02-24",
+	// "2026-01-30", "2026-01-22", "2026-01-21", "2026-01-16", "2026-01-08",
+	// "2025-12-31", "2025-12-18", "2025-12-11".
 	Agentic []string `json:"agentic" api:"required"`
 	// Versions for the agentic_plus tier
 	//
@@ -6752,11 +6840,11 @@ type ParsingListVersionsResponse struct {
 	AgenticPlus []string `json:"agentic_plus" api:"required"`
 	// Versions for the cost_effective tier
 	//
-	// Any of "2026-12-01", "2026-11-30", "2026-11-24", "2026-11-22", "2026-11-09",
-	// "2026-11-05", "2026-10-30", "2026-09-28", "2026-08-19", "2026-08-11",
-	// "2026-08-08", "2026-07-23", "2026-06-26", "2026-06-18", "2026-06-17",
-	// "2026-06-11", "2026-06-08", "2026-06-05", "2026-05-28", "2026-04-09",
-	// "2026-03-31", "2026-03-27", "2026-03-25".
+	// Any of "2026-12-07", "2026-12-01", "2026-11-30", "2026-11-24", "2026-11-22",
+	// "2026-11-09", "2026-11-05", "2026-10-30", "2026-09-28", "2026-08-19",
+	// "2026-08-11", "2026-08-08", "2026-07-23", "2026-06-26", "2026-06-18",
+	// "2026-06-17", "2026-06-11", "2026-06-08", "2026-06-05", "2026-05-28",
+	// "2026-04-09", "2026-03-31", "2026-03-27", "2026-03-25".
 	CostEffective []string `json:"cost_effective" api:"required"`
 	// Versions for the fast tier
 	//
@@ -6820,8 +6908,8 @@ type ParsingNewParams struct {
 	// Current `latest` by tier:
 	//
 	// - `fast`: `2026-11-30`
-	// - `cost_effective`: `2026-12-01`
-	// - `agentic`: `2026-12-01`
+	// - `cost_effective`: `2026-12-07`
+	// - `agentic`: `2026-12-07`
 	// - `agentic_plus`: `2026-11-30`
 	//
 	// Full list: `GET /api/v2/parse/versions`.
@@ -6916,8 +7004,8 @@ const (
 // Current `latest` by tier:
 //
 // - `fast`: `2026-11-30`
-// - `cost_effective`: `2026-12-01`
-// - `agentic`: `2026-12-01`
+// - `cost_effective`: `2026-12-07`
+// - `agentic`: `2026-12-07`
 // - `agentic_plus`: `2026-11-30`
 //
 // Full list: `GET /api/v2/parse/versions`.
@@ -6925,7 +7013,7 @@ type ParsingNewParamsVersion string
 
 const (
 	ParsingNewParamsVersionLatest     ParsingNewParamsVersion = "latest"
-	ParsingNewParamsVersion2026_12_01 ParsingNewParamsVersion = "2026-12-01"
+	ParsingNewParamsVersion2026_12_07 ParsingNewParamsVersion = "2026-12-07"
 	ParsingNewParamsVersion2026_11_30 ParsingNewParamsVersion = "2026-11-30"
 )
 
@@ -7065,6 +7153,12 @@ type ParsingNewParamsInputOptionsSpreadsheet struct {
 	// Detect and extract multiple tables within a single sheet. Useful when
 	// spreadsheets contain several data regions separated by blank rows/columns
 	DetectSubTablesInSheets param.Opt[bool] `json:"detect_sub_tables_in_sheets,omitzero"`
+	// Keep cell styling from .xlsx, .xlsm and .xls sheets. Bold, italic, strikethrough
+	// and underline are marked in table cells: &lt;b&gt;, &lt;i&gt;, &lt;s&gt;,
+	// &lt;u&gt; in HTML tables, which also carry text and background colors as the
+	// cell's style, and \*_, _, ~~, &lt;u&gt; in Markdown tables. Every styled cell is
+	// also listed on table items as cell_styles
+	ExtractCellStyles param.Opt[bool] `json:"extract_cell_styles,omitzero"`
 	// Compute formula results instead of extracting formula text. Use when you need
 	// calculated values rather than formula definitions
 	ForceFormulaComputationInSheets param.Opt[bool] `json:"force_formula_computation_in_sheets,omitzero"`
@@ -7550,8 +7644,8 @@ type ParsingNewParamsProcessingOptionsAutoModeConfigurationParsingConf struct {
 	// Current `latest` by tier:
 	//
 	// - `fast`: `2026-11-30`
-	// - `cost_effective`: `2026-12-01`
-	// - `agentic`: `2026-12-01`
+	// - `cost_effective`: `2026-12-07`
+	// - `agentic`: `2026-12-07`
 	// - `agentic_plus`: `2026-11-30`
 	//
 	// Full list: `GET /api/v2/parse/versions`.
