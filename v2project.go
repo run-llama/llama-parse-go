@@ -86,6 +86,8 @@ type V2ProjectListResponse struct {
 	OrganizationID string `json:"organization_id" api:"required"`
 	// Creation datetime
 	CreatedAt time.Time `json:"created_at" api:"nullable" format:"date-time"`
+	// Caller-assigned external tenant ID, unique within the organization.
+	ExternalID string `json:"external_id" api:"nullable"`
 	// Whether this project is the default project for its organization.
 	IsDefault bool `json:"is_default"`
 	// Update datetime
@@ -96,6 +98,7 @@ type V2ProjectListResponse struct {
 		Name           respjson.Field
 		OrganizationID respjson.Field
 		CreatedAt      respjson.Field
+		ExternalID     respjson.Field
 		IsDefault      respjson.Field
 		UpdatedAt      respjson.Field
 		ExtraFields    map[string]respjson.Field
@@ -119,6 +122,8 @@ type V2ProjectGetResponse struct {
 	OrganizationID string `json:"organization_id" api:"required"`
 	// Creation datetime
 	CreatedAt time.Time `json:"created_at" api:"nullable" format:"date-time"`
+	// Caller-assigned external tenant ID, unique within the organization.
+	ExternalID string `json:"external_id" api:"nullable"`
 	// Whether this project is the default project for its organization.
 	IsDefault bool `json:"is_default"`
 	// Update datetime
@@ -129,6 +134,7 @@ type V2ProjectGetResponse struct {
 		Name           respjson.Field
 		OrganizationID respjson.Field
 		CreatedAt      respjson.Field
+		ExternalID     respjson.Field
 		IsDefault      respjson.Field
 		UpdatedAt      respjson.Field
 		ExtraFields    map[string]respjson.Field
@@ -143,6 +149,7 @@ func (r *V2ProjectGetResponse) UnmarshalJSON(data []byte) error {
 }
 
 type V2ProjectListParams struct {
+	ExternalID     param.Opt[string] `query:"external_id,omitzero" json:"-"`
 	Name           param.Opt[string] `query:"name,omitzero" json:"-"`
 	OrganizationID param.Opt[string] `query:"organization_id,omitzero" json:"-"`
 	PageSize       param.Opt[int64]  `query:"page_size,omitzero" json:"-"`

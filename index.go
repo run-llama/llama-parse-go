@@ -71,6 +71,9 @@ func (r *IndexService) ListAutoPaging(ctx context.Context, query IndexListParams
 }
 
 // Delete an index.
+//
+// Also deletes the data the index exported to its destination store. Answers 409
+// when that store is not available; the index and its exported data are then kept.
 func (r *IndexService) Delete(ctx context.Context, indexID string, body IndexDeleteParams, opts ...option.RequestOption) (err error) {
 	opts = slices.Concat(r.options, opts)
 	opts = append([]option.RequestOption{option.WithHeader("Accept", "*/*")}, opts...)

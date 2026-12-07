@@ -158,6 +158,28 @@ func (r *ExtractService) Get(ctx context.Context, jobID string, query ExtractGet
 	return res, err
 }
 
+// Get an extraction job once it reaches a status (long-polling).
+//
+// The request stays open until the job reaches `condition` or `timeout_seconds`
+// passes, then returns the job as `GET /extract/{job_id}` does, `expand` included.
+// `terminal` (the default) waits for COMPLETED, FAILED or CANCELLED; `running`
+// returns once the job has started or finished.
+//
+// The `X-Wait-Outcome` header says why the request ended: `met` when the job
+// reached the condition, `timeout` when the wait ended before the job got there
+// (send the request again to keep waiting), and `skipped` when the server answered
+// without waiting (pause a second or two before asking again).
+func (r *ExtractService) GetCompletion(ctx context.Context, jobID string, query ExtractGetCompletionParams, opts ...option.RequestOption) (res *ExtractV2Job, err error) {
+	opts = slices.Concat(r.options, opts)
+	if jobID == "" {
+		err = errors.New("missing required job_id parameter")
+		return nil, err
+	}
+	path := fmt.Sprintf("api/v2/extract/%s/completion", url.PathEscape(jobID))
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodGet, path, query, &res, opts...)
+	return res, err
+}
+
 // Validate a JSON schema for extraction.
 func (r *ExtractService) ValidateSchema(ctx context.Context, body ExtractValidateSchemaParams, opts ...option.RequestOption) (res *ExtractV2SchemaValidateResponse, err error) {
 	opts = slices.Concat(r.options, opts)
@@ -1423,6 +1445,37 @@ func (r ExtractGetParams) URLQuery() (v url.Values, err error) {
 		NestedFormat: apiquery.NestedQueryFormatBrackets,
 	})
 }
+
+type ExtractGetCompletionParams struct {
+	OrganizationID param.Opt[string] `query:"organization_id,omitzero" format:"uuid" json:"-"`
+	ProjectID      param.Opt[string] `query:"project_id,omitzero" format:"uuid" json:"-"`
+	// Longest time to hold the request, in seconds. The server may answer sooner.
+	TimeoutSeconds param.Opt[float64] `query:"timeout_seconds,omitzero" json:"-"`
+	// How far along the job must be for the request to answer.
+	//
+	// Any of "running", "terminal".
+	Condition ExtractGetCompletionParamsCondition `query:"condition,omitzero" json:"-"`
+	// Additional fields to include: configuration, extract_metadata, usage
+	Expand []string `query:"expand,omitzero" json:"-"`
+	paramObj
+}
+
+// URLQuery serializes [ExtractGetCompletionParams]'s query parameters as
+// `url.Values`.
+func (r ExtractGetCompletionParams) URLQuery() (v url.Values, err error) {
+	return apiquery.MarshalWithSettings(r, apiquery.QuerySettings{
+		ArrayFormat:  apiquery.ArrayQueryFormatRepeat,
+		NestedFormat: apiquery.NestedQueryFormatBrackets,
+	})
+}
+
+// How far along the job must be for the request to answer.
+type ExtractGetCompletionParamsCondition string
+
+const (
+	ExtractGetCompletionParamsConditionRunning  ExtractGetCompletionParamsCondition = "running"
+	ExtractGetCompletionParamsConditionTerminal ExtractGetCompletionParamsCondition = "terminal"
+)
 
 type ExtractValidateSchemaParams struct {
 	// Request schema for validating an extraction schema.

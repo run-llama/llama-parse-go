@@ -137,6 +137,28 @@ func (r *ClassifyService) Get(ctx context.Context, jobID string, query ClassifyG
 	return res, err
 }
 
+// Get a classify job once it reaches a status (long-polling).
+//
+// The request stays open until the job reaches `condition` or `timeout_seconds`
+// passes, then returns the job as `GET /classify/{job_id}` does, `expand`
+// included. `terminal` (the default) waits for COMPLETED, FAILED or CANCELLED;
+// `running` returns once the job has started or finished.
+//
+// The `X-Wait-Outcome` header says why the request ended: `met` when the job
+// reached the condition, `timeout` when the wait ended before the job got there
+// (send the request again to keep waiting), and `skipped` when the server answered
+// without waiting (pause a second or two before asking again).
+func (r *ClassifyService) GetCompletion(ctx context.Context, jobID string, query ClassifyGetCompletionParams, opts ...option.RequestOption) (res *ClassifyGetCompletionResponse, err error) {
+	opts = slices.Concat(r.options, opts)
+	if jobID == "" {
+		err = errors.New("missing required job_id parameter")
+		return nil, err
+	}
+	path := fmt.Sprintf("api/v2/classify/%s/completion", url.PathEscape(jobID))
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodGet, path, query, &res, opts...)
+	return res, err
+}
+
 // Configuration for a classify job.
 type ClassifyConfiguration struct {
 	// Classify rules to evaluate against the document (at least one required)
@@ -857,6 +879,119 @@ func (r *ClassifyGetResponseUsage) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
+// Response for a classify job.
+type ClassifyGetCompletionResponse struct {
+	// Unique identifier
+	ID string `json:"id" api:"required"`
+	// Classify configuration used for this job
+	Configuration ClassifyConfiguration `json:"configuration" api:"required"`
+	// Whether the input was a file or parse job (FILE or PARSE_JOB)
+	//
+	// Any of "file_id", "parse_job_id", "url".
+	DocumentInputType ClassifyGetCompletionResponseDocumentInputType `json:"document_input_type" api:"required"`
+	// ID of the input file or parse job
+	FileInput string `json:"file_input" api:"required"`
+	// Project this job belongs to
+	ProjectID string `json:"project_id" api:"required"`
+	// Current job status: PENDING, RUNNING, COMPLETED, FAILED, or CANCELLED
+	//
+	// Any of "CANCELLED", "COMPLETED", "FAILED", "PENDING", "RUNNING".
+	Status ClassifyGetCompletionResponseStatus `json:"status" api:"required"`
+	// User who created this job
+	UserID string `json:"user_id" api:"required"`
+	// Product configuration ID
+	ConfigurationID string `json:"configuration_id" api:"nullable"`
+	// Creation datetime
+	CreatedAt time.Time `json:"created_at" api:"nullable" format:"date-time"`
+	// Error message if job failed
+	ErrorMessage string `json:"error_message" api:"nullable"`
+	// Associated parse job ID
+	ParseJobID string `json:"parse_job_id" api:"nullable"`
+	// Result of classifying a document.
+	Result ClassifyResult `json:"result" api:"nullable"`
+	// Idempotency key
+	TransactionID string `json:"transaction_id" api:"nullable"`
+	// Update datetime
+	UpdatedAt time.Time `json:"updated_at" api:"nullable" format:"date-time"`
+	// Usage recorded against a classify job.
+	//
+	// Classify bills through the parse job it runs on a file input, so that parse
+	// job's credits are the whole total. A job run on a parse job you created bills
+	// nothing of its own: `parse_credits` is null and `credits` is 0.
+	Usage ClassifyGetCompletionResponseUsage `json:"usage" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ID                respjson.Field
+		Configuration     respjson.Field
+		DocumentInputType respjson.Field
+		FileInput         respjson.Field
+		ProjectID         respjson.Field
+		Status            respjson.Field
+		UserID            respjson.Field
+		ConfigurationID   respjson.Field
+		CreatedAt         respjson.Field
+		ErrorMessage      respjson.Field
+		ParseJobID        respjson.Field
+		Result            respjson.Field
+		TransactionID     respjson.Field
+		UpdatedAt         respjson.Field
+		Usage             respjson.Field
+		ExtraFields       map[string]respjson.Field
+		raw               string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ClassifyGetCompletionResponse) RawJSON() string { return r.JSON.raw }
+func (r *ClassifyGetCompletionResponse) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Whether the input was a file or parse job (FILE or PARSE_JOB)
+type ClassifyGetCompletionResponseDocumentInputType string
+
+const (
+	ClassifyGetCompletionResponseDocumentInputTypeFileID     ClassifyGetCompletionResponseDocumentInputType = "file_id"
+	ClassifyGetCompletionResponseDocumentInputTypeParseJobID ClassifyGetCompletionResponseDocumentInputType = "parse_job_id"
+	ClassifyGetCompletionResponseDocumentInputTypeURL        ClassifyGetCompletionResponseDocumentInputType = "url"
+)
+
+// Current job status: PENDING, RUNNING, COMPLETED, FAILED, or CANCELLED
+type ClassifyGetCompletionResponseStatus string
+
+const (
+	ClassifyGetCompletionResponseStatusCancelled ClassifyGetCompletionResponseStatus = "CANCELLED"
+	ClassifyGetCompletionResponseStatusCompleted ClassifyGetCompletionResponseStatus = "COMPLETED"
+	ClassifyGetCompletionResponseStatusFailed    ClassifyGetCompletionResponseStatus = "FAILED"
+	ClassifyGetCompletionResponseStatusPending   ClassifyGetCompletionResponseStatus = "PENDING"
+	ClassifyGetCompletionResponseStatusRunning   ClassifyGetCompletionResponseStatus = "RUNNING"
+)
+
+// Usage recorded against a classify job.
+//
+// Classify bills through the parse job it runs on a file input, so that parse
+// job's credits are the whole total. A job run on a parse job you created bills
+// nothing of its own: `parse_credits` is null and `credits` is 0.
+type ClassifyGetCompletionResponseUsage struct {
+	// Total credits billed against this job. Null until billing has recorded it.
+	Credits float64 `json:"credits" api:"nullable"`
+	// Credits billed against the parse job Classify ran on the input file
+	ParseCredits float64 `json:"parse_credits" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Credits      respjson.Field
+		ParseCredits respjson.Field
+		ExtraFields  map[string]respjson.Field
+		raw          string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ClassifyGetCompletionResponseUsage) RawJSON() string { return r.JSON.raw }
+func (r *ClassifyGetCompletionResponseUsage) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 type ClassifyNewParams struct {
 	// Request to create a classify job.
 	ClassifyCreateRequest ClassifyCreateRequestParam
@@ -964,3 +1099,34 @@ func (r ClassifyGetParams) URLQuery() (v url.Values, err error) {
 		NestedFormat: apiquery.NestedQueryFormatBrackets,
 	})
 }
+
+type ClassifyGetCompletionParams struct {
+	OrganizationID param.Opt[string] `query:"organization_id,omitzero" format:"uuid" json:"-"`
+	ProjectID      param.Opt[string] `query:"project_id,omitzero" format:"uuid" json:"-"`
+	// Longest time to hold the request, in seconds. The server may answer sooner.
+	TimeoutSeconds param.Opt[float64] `query:"timeout_seconds,omitzero" json:"-"`
+	// How far along the job must be for the request to answer.
+	//
+	// Any of "running", "terminal".
+	Condition ClassifyGetCompletionParamsCondition `query:"condition,omitzero" json:"-"`
+	// Additional fields to include: usage
+	Expand []string `query:"expand,omitzero" json:"-"`
+	paramObj
+}
+
+// URLQuery serializes [ClassifyGetCompletionParams]'s query parameters as
+// `url.Values`.
+func (r ClassifyGetCompletionParams) URLQuery() (v url.Values, err error) {
+	return apiquery.MarshalWithSettings(r, apiquery.QuerySettings{
+		ArrayFormat:  apiquery.ArrayQueryFormatRepeat,
+		NestedFormat: apiquery.NestedQueryFormatBrackets,
+	})
+}
+
+// How far along the job must be for the request to answer.
+type ClassifyGetCompletionParamsCondition string
+
+const (
+	ClassifyGetCompletionParamsConditionRunning  ClassifyGetCompletionParamsCondition = "running"
+	ClassifyGetCompletionParamsConditionTerminal ClassifyGetCompletionParamsCondition = "terminal"
+)

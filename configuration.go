@@ -1334,10 +1334,10 @@ type ParseV2ParametersResp struct {
 	//
 	// Current `latest` by tier:
 	//
-	// - `fast`: `2026-11-12`
-	// - `cost_effective`: `2026-11-09`
-	// - `agentic`: `2026-11-09`
-	// - `agentic_plus`: `2026-11-19`
+	// - `fast`: `2026-11-30`
+	// - `cost_effective`: `2026-12-01`
+	// - `agentic`: `2026-12-01`
+	// - `agentic_plus`: `2026-11-30`
 	//
 	// Full list: `GET /api/v2/parse/versions`.
 	Version ParseV2ParametersVersion `json:"version" api:"required"`
@@ -1432,19 +1432,18 @@ const (
 //
 // Current `latest` by tier:
 //
-// - `fast`: `2026-11-12`
-// - `cost_effective`: `2026-11-09`
-// - `agentic`: `2026-11-09`
-// - `agentic_plus`: `2026-11-19`
+// - `fast`: `2026-11-30`
+// - `cost_effective`: `2026-12-01`
+// - `agentic`: `2026-12-01`
+// - `agentic_plus`: `2026-11-30`
 //
 // Full list: `GET /api/v2/parse/versions`.
 type ParseV2ParametersVersion string
 
 const (
 	ParseV2ParametersVersionLatest     ParseV2ParametersVersion = "latest"
-	ParseV2ParametersVersion2026_11_19 ParseV2ParametersVersion = "2026-11-19"
-	ParseV2ParametersVersion2026_11_12 ParseV2ParametersVersion = "2026-11-12"
-	ParseV2ParametersVersion2026_11_09 ParseV2ParametersVersion = "2026-11-09"
+	ParseV2ParametersVersion2026_12_01 ParseV2ParametersVersion = "2026-12-01"
+	ParseV2ParametersVersion2026_11_30 ParseV2ParametersVersion = "2026-11-30"
 )
 
 // Options for AI-powered parsing tiers (cost_effective, agentic, agentic_plus).
@@ -1675,6 +1674,10 @@ type ParseV2ParametersOutputOptionsResp struct {
 	ImagesToSave []string `json:"images_to_save" api:"nullable"`
 	// Markdown formatting options including table styles and link annotations
 	Markdown ParseV2ParametersOutputOptionsMarkdownResp `json:"markdown"`
+	// Most rows in one table of a sheet, its repeated header row included. A longer
+	// sheet comes back split across consecutive pages, each starting with the sheet's
+	// first row as its header. Applies to spreadsheet inputs (CSV, TSV, XLSX)
+	MaxRowsPerTable int64 `json:"max_rows_per_table" api:"nullable"`
 	// Save a PDF copy of the parsed document, retrievable via
 	// `expand=output_pdf_content_metadata`. Not produced for spreadsheet, plain-text,
 	// or audio inputs
@@ -1700,6 +1703,7 @@ type ParseV2ParametersOutputOptionsResp struct {
 		GranularBboxes           respjson.Field
 		ImagesToSave             respjson.Field
 		Markdown                 respjson.Field
+		MaxRowsPerTable          respjson.Field
 		SaveOutputPdf            respjson.Field
 		SpatialText              respjson.Field
 		TablesAsSpreadsheet      respjson.Field
@@ -2179,10 +2183,10 @@ type ParseV2ParametersProcessingOptionsAutoModeConfigurationParsingConfResp stru
 	//
 	// Current `latest` by tier:
 	//
-	// - `fast`: `2026-11-12`
-	// - `cost_effective`: `2026-11-09`
-	// - `agentic`: `2026-11-09`
-	// - `agentic_plus`: `2026-11-19`
+	// - `fast`: `2026-11-30`
+	// - `cost_effective`: `2026-12-01`
+	// - `agentic`: `2026-12-01`
+	// - `agentic_plus`: `2026-11-30`
 	//
 	// Full list: `GET /api/v2/parse/versions`.
 	Version string `json:"version" api:"nullable"`
@@ -3286,10 +3290,10 @@ type ParseV2Parameters struct {
 	//
 	// Current `latest` by tier:
 	//
-	// - `fast`: `2026-11-12`
-	// - `cost_effective`: `2026-11-09`
-	// - `agentic`: `2026-11-09`
-	// - `agentic_plus`: `2026-11-19`
+	// - `fast`: `2026-11-30`
+	// - `cost_effective`: `2026-12-01`
+	// - `agentic`: `2026-12-01`
+	// - `agentic_plus`: `2026-11-30`
 	//
 	// Full list: `GET /api/v2/parse/versions`.
 	Version ParseV2ParametersVersion `json:"version,omitzero" api:"required"`
@@ -3503,6 +3507,10 @@ type ParseV2ParametersOutputOptions struct {
 	// Extract the printed page number as it appears in the document (e.g., 'Page 5 of
 	// 10', 'v', 'A-3'). Useful for referencing original page numbers
 	ExtractPrintedPageNumber param.Opt[bool] `json:"extract_printed_page_number,omitzero"`
+	// Most rows in one table of a sheet, its repeated header row included. A longer
+	// sheet comes back split across consecutive pages, each starting with the sheet's
+	// first row as its header. Applies to spreadsheet inputs (CSV, TSV, XLSX)
+	MaxRowsPerTable param.Opt[int64] `json:"max_rows_per_table,omitzero"`
 	// Save a PDF copy of the parsed document, retrievable via
 	// `expand=output_pdf_content_metadata`. Not produced for spreadsheet, plain-text,
 	// or audio inputs
@@ -3961,10 +3969,10 @@ type ParseV2ParametersProcessingOptionsAutoModeConfigurationParsingConf struct {
 	//
 	// Current `latest` by tier:
 	//
-	// - `fast`: `2026-11-12`
-	// - `cost_effective`: `2026-11-09`
-	// - `agentic`: `2026-11-09`
-	// - `agentic_plus`: `2026-11-19`
+	// - `fast`: `2026-11-30`
+	// - `cost_effective`: `2026-12-01`
+	// - `agentic`: `2026-12-01`
+	// - `agentic_plus`: `2026-11-30`
 	//
 	// Full list: `GET /api/v2/parse/versions`.
 	Version string `json:"version,omitzero"`
