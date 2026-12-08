@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.12.0](https://github.com/run-llama/llama-parse-go/compare/v1.11.0...v1.12.0) (2026-12-07)
+
+
+### Features
+
+* **parse:** Cost Effective 2026-11-24 reads a page ocria-1 failed with ocria-agentic ([#35066](https://github.com/run-llama/llama-parse-go/issues/35066)) ([4710884](https://github.com/run-llama/llama-parse-go/commit/47108845b9b35613a61e33770b330369780ec6ac))
+* **parse:** run struck-text and missing-rows page concerns on every job ([#36404](https://github.com/run-llama/llama-parse-go/issues/36404)) ([e0bc616](https://github.com/run-llama/llama-parse-go/commit/e0bc61696f342e62421ce7054d6d4e5837d976cb))
+* **projects:** deprecate GET /api/v1/projects and cap unpaged responses at 5,000 (PROD-11819) ([#36298](https://github.com/run-llama/llama-parse-go/issues/36298)) ([fb26043](https://github.com/run-llama/llama-parse-go/commit/fb26043cc1d6d3a714d332ac59369f9bee2106c9))
+* **projects:** support external_id on Projects v2 API ([#36923](https://github.com/run-llama/llama-parse-go/issues/36923)) ([af16755](https://github.com/run-llama/llama-parse-go/commit/af1675559f082cde836e361a78d1ff5d37d4c42a))
+
+
+### Bug Fixes
+
+* **directory:** check the connector subscription's project on create (PROD-11910) ([#36706](https://github.com/run-llama/llama-parse-go/issues/36706)) ([29e55a7](https://github.com/run-llama/llama-parse-go/commit/29e55a70ab1599650471e231af126c1135976047))
+* **index-v1:** mask the Hugging Face token and Bedrock session token in embedding configs ([#37135](https://github.com/run-llama/llama-parse-go/issues/37135)) ([144ec92](https://github.com/run-llama/llama-parse-go/commit/144ec92e62e52d4c7002ca27110524eeb8cab14c))
+
 ## [1.11.0](https://github.com/run-llama/llama-parse-go/compare/v1.10.0...v1.11.0) (2026-11-20)
 
 
