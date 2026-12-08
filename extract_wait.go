@@ -6,6 +6,7 @@ package llamacloud
 import (
 	"context"
 	"errors"
+	"slices"
 	"time"
 
 	"github.com/run-llama/llama-parse-go/option"
@@ -18,9 +19,9 @@ import (
 // query goes with every status request. For the first minute the wait long-polls
 // [ExtractService.GetCompletion], then it polls [ExtractService.Get].
 //
-// A job that ends FAILED or CANCELLED returns a [*PollingError]; one still running
-// after [PollingOptions.Timeout] returns a [*PollingTimeoutError]. Cancelling ctx
-// ends the wait with ctx.Err().
+// A job that ends FAILED or CANCELLED returns a [*PollingError]; one that had not
+// ended when the budget ([PollingOptions.Timeout]) ran out returns a
+// [*PollingTimeoutError]. Cancelling ctx ends the wait with ctx.Err().
 func (r *ExtractService) WaitForCompletion(ctx context.Context, jobID string, query ExtractGetParams, wait PollingOptions, opts ...option.RequestOption) (*ExtractV2Job, error) {
 	if jobID == "" {
 		return nil, errors.New("missing required job_id parameter")
@@ -35,8 +36,8 @@ func (r *ExtractService) WaitForCompletion(ctx context.Context, jobID string, qu
 				TimeoutSeconds: param.NewOpt(hold.Seconds()),
 			}, longPollOptions(hold, opts)...)
 		},
-		func(ctx context.Context) (*ExtractV2Job, error) {
-			return r.Get(ctx, jobID, query, opts...)
+		func(ctx context.Context, extra ...option.RequestOption) (*ExtractV2Job, error) {
+			return r.Get(ctx, jobID, query, slices.Concat(opts, extra)...)
 		},
 	)
 }

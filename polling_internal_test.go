@@ -20,7 +20,7 @@ func TestLongPollHoldNearTheWindowEnd(t *testing.T) {
 		{"start of the wait", 0, 2 * time.Hour, 25 * time.Second, true},
 		{"bounded by the window", 50 * time.Second, 2 * time.Hour, 10 * time.Second, true},
 		{"bounded by the budget", time.Second, 1500 * time.Millisecond, 500 * time.Millisecond, true},
-		{"budget spent", 2 * time.Second, time.Second, 0, true},
+		{"budget spent", 2 * time.Second, time.Second, 0, false},
 		{"under a second of window left", 59500 * time.Millisecond, 2 * time.Hour, 0, false},
 		{"window already passed", 60010 * time.Millisecond, 2 * time.Hour, 0, false},
 	}

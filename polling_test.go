@@ -11,6 +11,7 @@ import (
 	"net/http/httptest"
 	"net/url"
 	"strconv"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -34,29 +35,46 @@ var fast = llamacloud.PollingOptions{
 type reply struct {
 	status int
 	body   any
-	block  bool // hold the request until the client goes away
+	block  bool          // hold the request until the client goes away
+	delay  time.Duration // answer only after this long
 }
 
 func ok(body any) reply { return reply{status: http.StatusOK, body: body} }
 
 // fakeAPI answers each path with its replies in order, repeating the last one,
-// and records when each request arrived and with which query.
+// and records when each request arrived and with which query. attempts counts
+// the requests the client started, including those that never reached the server.
 type fakeAPI struct {
-	t       *testing.T
-	mu      sync.Mutex
-	replies map[string][]reply
-	queries map[string][]url.Values
-	times   map[string][]time.Time
-	client  *llamacloud.Client
+	t        *testing.T
+	mu       sync.Mutex
+	replies  map[string][]reply
+	queries  map[string][]url.Values
+	times    map[string][]time.Time
+	attempts map[string]int
+	url      string
+	client   *llamacloud.Client
 }
 
 func newFakeAPI(t *testing.T, replies map[string][]reply) *fakeAPI {
-	api := &fakeAPI{t: t, replies: replies, queries: map[string][]url.Values{}, times: map[string][]time.Time{}}
+	api := &fakeAPI{t: t, replies: replies, queries: map[string][]url.Values{}, times: map[string][]time.Time{}, attempts: map[string]int{}}
 	srv := httptest.NewServer(http.HandlerFunc(api.serve))
 	t.Cleanup(srv.Close)
-	client := llamacloud.NewClient(option.WithBaseURL(srv.URL), option.WithAPIKey("test"))
-	api.client = &client
+	api.url = srv.URL
+	api.client = api.clientWith()
 	return api
+}
+
+// clientWith returns a client of the fake API with extra client options.
+func (a *fakeAPI) clientWith(opts ...option.RequestOption) *llamacloud.Client {
+	countAttempts := func(r *http.Request, next option.MiddlewareNext) (*http.Response, error) {
+		a.mu.Lock()
+		a.attempts[r.URL.Path]++
+		a.mu.Unlock()
+		return next(r)
+	}
+	base := []option.RequestOption{option.WithBaseURL(a.url), option.WithAPIKey("test"), option.WithMiddleware(countAttempts)}
+	client := llamacloud.NewClient(append(base, opts...)...)
+	return &client
 }
 
 func (a *fakeAPI) serve(w http.ResponseWriter, r *http.Request) {
@@ -73,6 +91,13 @@ func (a *fakeAPI) serve(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	rep := replies[min(n, len(replies)-1)]
+	if rep.delay > 0 {
+		select {
+		case <-r.Context().Done():
+			return
+		case <-time.After(rep.delay):
+		}
+	}
 	if rep.block {
 		select {
 		case <-r.Context().Done():
@@ -89,6 +114,16 @@ func (a *fakeAPI) calls(path string) []url.Values {
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	return a.queries[path]
+}
+
+func (a *fakeAPI) attempted(paths ...string) int {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	n := 0
+	for _, path := range paths {
+		n += a.attempts[path]
+	}
+	return n
 }
 
 func (a *fakeAPI) callTimes(path string) []time.Time {
@@ -291,7 +326,10 @@ func TestHeldRequestAnsweredEarlyWaitsOutTheInterval(t *testing.T) {
 }
 
 func TestWaitReturnsTimeoutErrorWhenBudgetRunsOut(t *testing.T) {
-	api := newFakeAPI(t, map[string][]reply{parseCompletion: {ok(parseBody("RUNNING", nil))}})
+	api := newFakeAPI(t, map[string][]reply{
+		parseCompletion: {ok(parseBody("RUNNING", nil))},
+		parseJob:        {ok(parseBody("RUNNING", nil))},
+	})
 	budget := 50 * time.Millisecond
 
 	_, err := api.client.Parsing.WaitForCompletion(context.Background(), "pjb-test", llamacloud.ParsingGetParams{},
@@ -396,5 +434,226 @@ func TestPlainPollingStopsAtTheBudget(t *testing.T) {
 	}
 	if took := time.Since(start); took > time.Second {
 		t.Errorf("returned after %s, want soon after the 200ms budget", took)
+	}
+	// The next read was due after the budget: one final read at the deadline.
+	if n := api.attempted(parseJob); n != 1 || terr.Status != "RUNNING" {
+		t.Errorf("started %d plain reads, last status %q; want one final read seeing RUNNING", n, terr.Status)
+	}
+}
+
+func TestJobThatEndsDuringTheLastSleepIsReturned(t *testing.T) {
+	cases := map[string]map[string][]reply{
+		"plain polling": {
+			parseCompletion: {{status: http.StatusNotFound, body: map[string]any{}}},
+			parseJob:        {ok(parseBody("RUNNING", nil)), ok(parseBody("COMPLETED", nil))},
+		},
+		"long-polling": {
+			parseCompletion: {ok(parseBody("RUNNING", nil))},
+			parseJob:        {ok(parseBody("COMPLETED", nil))},
+		},
+	}
+	for name, replies := range cases {
+		t.Run(name, func(t *testing.T) {
+			api := newFakeAPI(t, replies)
+
+			// After the first read the next one is due past the 300ms budget.
+			res, err := api.client.Parsing.WaitForCompletion(context.Background(), "pjb-test", llamacloud.ParsingGetParams{},
+				llamacloud.PollingOptions{PollingInterval: 100 * time.Millisecond, MaxInterval: 10 * time.Second, Timeout: 300 * time.Millisecond})
+
+			if err != nil || res.Job.Status != "COMPLETED" {
+				t.Fatalf("got (%v, %v), want the job that completed before the deadline", res, err)
+			}
+		})
+	}
+}
+
+func TestCallerDeadlineBeforeTheBudgetReturnsTheContextError(t *testing.T) {
+	api := newFakeAPI(t, map[string][]reply{parseCompletion: {{block: true}}})
+	ctx, cancel := context.WithTimeout(context.Background(), 50*time.Millisecond)
+	defer cancel()
+
+	_, err := api.client.Parsing.WaitForCompletion(ctx, "pjb-test", llamacloud.ParsingGetParams{},
+		llamacloud.PollingOptions{Timeout: 5 * time.Second})
+
+	if !errors.Is(err, context.DeadlineExceeded) {
+		t.Fatalf("got %v, want context.DeadlineExceeded", err)
+	}
+	var terr *llamacloud.PollingTimeoutError
+	if errors.As(err, &terr) {
+		t.Errorf("got a *PollingTimeoutError, want the caller's context error")
+	}
+}
+
+func TestNegativeTimeoutMakesOneStatusRead(t *testing.T) {
+	spent := llamacloud.PollingOptions{PollingInterval: time.Millisecond, MaxInterval: time.Millisecond, Timeout: -time.Second}
+	// Ends the test quickly if the wait keeps polling.
+	bounded := func(t *testing.T) context.Context {
+		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+		t.Cleanup(cancel)
+		return ctx
+	}
+
+	t.Run("job already ended", func(t *testing.T) {
+		api := newFakeAPI(t, map[string][]reply{parseJob: {ok(parseBody("COMPLETED", nil))}})
+
+		res, err := api.client.Parsing.WaitForCompletion(bounded(t), "pjb-test", llamacloud.ParsingGetParams{}, spent)
+
+		if err != nil || res.Job.Status != "COMPLETED" {
+			t.Fatalf("got (%v, %v), want the completed job", res, err)
+		}
+		if n := api.attempted(parseCompletion, parseJob); n != 1 {
+			t.Errorf("started %d requests, want one status read", n)
+		}
+	})
+
+	t.Run("job still running", func(t *testing.T) {
+		api := newFakeAPI(t, map[string][]reply{parseJob: {ok(parseBody("RUNNING", nil))}})
+
+		_, err := api.client.Parsing.WaitForCompletion(bounded(t), "pjb-test", llamacloud.ParsingGetParams{}, spent)
+
+		var terr *llamacloud.PollingTimeoutError
+		if !errors.As(err, &terr) || terr.Status != "RUNNING" {
+			t.Fatalf("got %v, want a *PollingTimeoutError seeing RUNNING", err)
+		}
+		if n := api.attempted(parseCompletion, parseJob); n != 1 {
+			t.Errorf("started %d requests, want one status read", n)
+		}
+		if !strings.Contains(err.Error(), "within 0s") {
+			t.Errorf("error %q, want the spent budget shown as 0s", err)
+		}
+	})
+
+	// A permanent 4xx is returned as is; a failure that may pass is a timeout.
+	for _, c := range []struct {
+		code    int
+		timeout bool
+	}{
+		{http.StatusServiceUnavailable, true},
+		{http.StatusTooManyRequests, true},
+		{http.StatusNotFound, false},
+	} {
+		t.Run("status read gets "+strconv.Itoa(c.code), func(t *testing.T) {
+			api := newFakeAPI(t, map[string][]reply{parseJob: {{status: c.code, body: map[string]any{}}}})
+
+			_, err := api.client.Parsing.WaitForCompletion(bounded(t), "pjb-test", llamacloud.ParsingGetParams{}, spent)
+
+			var terr *llamacloud.PollingTimeoutError
+			var apiErr *llamacloud.Error
+			if !errors.As(err, &apiErr) || apiErr.StatusCode != c.code || errors.As(err, &terr) != c.timeout {
+				t.Fatalf("got %v, want the %d error (inside a *PollingTimeoutError: %v)", err, c.code, c.timeout)
+			}
+			if n := api.attempted(parseJob); n != 1 {
+				t.Errorf("started %d status reads, want one with no retries", n)
+			}
+		})
+	}
+
+	t.Run("caller context already cancelled", func(t *testing.T) {
+		api := newFakeAPI(t, map[string][]reply{})
+		ctx, cancel := context.WithCancel(context.Background())
+		cancel()
+
+		_, err := api.client.Parsing.WaitForCompletion(ctx, "pjb-test", llamacloud.ParsingGetParams{}, spent)
+
+		if !errors.Is(err, context.Canceled) {
+			t.Fatalf("got %v, want context.Canceled", err)
+		}
+		if n := api.attempted(parseCompletion, parseJob); n != 0 {
+			t.Errorf("started %d requests, want none", n)
+		}
+	})
+}
+
+func TestFinalReadIsOneBoundedTry(t *testing.T) {
+	api := newFakeAPI(t, map[string][]reply{
+		parseCompletion: {ok(parseBody("RUNNING", nil))},
+		parseJob:        {{status: http.StatusServiceUnavailable, body: map[string]any{}}},
+	})
+	start := time.Now()
+
+	// The long-poll pause runs into the 300ms budget; the final read gets a 503.
+	_, err := api.client.Parsing.WaitForCompletion(context.Background(), "pjb-test", llamacloud.ParsingGetParams{},
+		llamacloud.PollingOptions{PollingInterval: 100 * time.Millisecond, MaxInterval: 10 * time.Second, Timeout: 300 * time.Millisecond})
+
+	var terr *llamacloud.PollingTimeoutError
+	var apiErr *llamacloud.Error
+	if !errors.As(err, &terr) || !errors.As(err, &apiErr) || apiErr.StatusCode != http.StatusServiceUnavailable {
+		t.Fatalf("got %v, want a *PollingTimeoutError wrapping the 503", err)
+	}
+	if !strings.Contains(err.Error(), "503") {
+		t.Errorf("error %q does not mention the 503", err)
+	}
+	if n := api.attempted(parseJob); n != 1 {
+		t.Errorf("started %d final reads, want one with no retries", n)
+	}
+	if took := time.Since(start); took > time.Second {
+		t.Errorf("returned after %s, want soon after the 300ms budget", took)
+	}
+}
+
+func TestLongPollFailingPastTheBudgetEndsTheWait(t *testing.T) {
+	api := newFakeAPI(t, map[string][]reply{
+		parseCompletion: {{status: http.StatusInternalServerError, body: map[string]any{}, delay: 400 * time.Millisecond}},
+		parseJob:        {ok(parseBody("RUNNING", nil))},
+	})
+
+	_, err := api.client.Parsing.WaitForCompletion(context.Background(), "pjb-test", llamacloud.ParsingGetParams{},
+		llamacloud.PollingOptions{PollingInterval: time.Millisecond, MaxInterval: time.Millisecond, Timeout: 200 * time.Millisecond})
+
+	var terr *llamacloud.PollingTimeoutError
+	if !errors.As(err, &terr) {
+		t.Fatalf("got %v, want a *PollingTimeoutError", err)
+	}
+	if n := api.attempted(parseJob); n != 0 {
+		t.Errorf("started %d plain reads after the budget ran out during a request, want none", n)
+	}
+}
+
+// spentBudget makes WaitForCompletion skip straight to its one final status read.
+var spentBudget = llamacloud.PollingOptions{PollingInterval: time.Millisecond, MaxInterval: time.Millisecond, Timeout: -time.Second}
+
+func TestFinalReadKeepsTheCallersShorterRequestTimeout(t *testing.T) {
+	api := newFakeAPI(t, map[string][]reply{parseJob: {{status: http.StatusOK, body: parseBody("COMPLETED", nil), delay: time.Second}}})
+	client := api.clientWith(option.WithRequestTimeout(200 * time.Millisecond))
+	start := time.Now()
+
+	_, err := client.Parsing.WaitForCompletion(context.Background(), "pjb-test", llamacloud.ParsingGetParams{}, spentBudget)
+
+	var terr *llamacloud.PollingTimeoutError
+	if !errors.As(err, &terr) {
+		t.Fatalf("got %v, want a *PollingTimeoutError from the caller's 200ms request timeout", err)
+	}
+	if took := time.Since(start); took > 800*time.Millisecond {
+		t.Errorf("returned after %s, want the caller's 200ms request timeout to apply", took)
+	}
+}
+
+func TestFinalReadStopsAtItsLimit(t *testing.T) {
+	defer llamacloud.SetFinalReadLimit(200 * time.Millisecond)()
+	api := newFakeAPI(t, map[string][]reply{parseJob: {{status: http.StatusOK, body: parseBody("COMPLETED", nil), delay: time.Second}}})
+	start := time.Now()
+
+	_, err := api.client.Parsing.WaitForCompletion(context.Background(), "pjb-test", llamacloud.ParsingGetParams{}, spentBudget)
+
+	var terr *llamacloud.PollingTimeoutError
+	if !errors.As(err, &terr) || terr.Cause == nil || !strings.Contains(terr.Cause.Error(), "final status read did not finish") {
+		t.Fatalf("got %v, want a *PollingTimeoutError for the final read's limit", err)
+	}
+	if errors.Is(err, context.DeadlineExceeded) {
+		t.Errorf("error matches context.DeadlineExceeded while the caller's ctx is alive")
+	}
+	if took := time.Since(start); took > 800*time.Millisecond {
+		t.Errorf("returned after %s, want soon after the 200ms limit", took)
+	}
+}
+
+func TestFinalReadWithAnEmptyAnswerIsATimeout(t *testing.T) {
+	api := newFakeAPI(t, map[string][]reply{parseJob: {ok(nil)}})
+
+	_, err := api.client.Parsing.WaitForCompletion(context.Background(), "pjb-test", llamacloud.ParsingGetParams{}, spentBudget)
+
+	var terr *llamacloud.PollingTimeoutError
+	if !errors.As(err, &terr) || terr.Cause == nil || !strings.Contains(terr.Cause.Error(), "empty status response") {
+		t.Fatalf("got %v, want a *PollingTimeoutError caused by the empty answer", err)
 	}
 }

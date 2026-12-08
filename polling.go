@@ -5,7 +5,9 @@ package llamacloud
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"net/http"
 	"slices"
 	"time"
 
@@ -23,6 +25,10 @@ const (
 	longPollTimeoutMargin = 15 * time.Second // HTTP timeout above the hold
 )
 
+// finalReadLimit is the longest the status read made once the budget is spent may
+// take. A variable so tests can shorten it.
+var finalReadLimit = 60 * time.Second
+
 // PollingOptions tunes a WaitForCompletion call. A zero field takes its default.
 //
 // PollingInterval and MaxInterval space every status read: the plain status
@@ -35,8 +41,14 @@ type PollingOptions struct {
 	// Longest gap between status reads. Default 5s, raised to PollingInterval
 	// when below it.
 	MaxInterval time.Duration
-	// Longest time to wait for the job to end before returning a
-	// [*PollingTimeoutError]. Default 2h.
+	// Longest time to wait for the job to end. When it runs out during a sleep, the
+	// wait makes one final status read (no retries, at most 60s; a shorter request
+	// timeout you configured still applies) and returns the job if it has ended. A
+	// 4xx answer other than 408 or 429 returns that [*Error]; otherwise, or if that
+	// read fails some other way, the wait returns a [*PollingTimeoutError]. A request already in flight is not cut off; unless it
+	// shows the job ended, a [*PollingTimeoutError] follows it. Default 2h when
+	// zero. A negative Timeout counts as a spent budget: the wait makes that one
+	// status read right away.
 	Timeout time.Duration
 }
 
@@ -47,7 +59,7 @@ func (o PollingOptions) withDefaults() PollingOptions {
 	if o.MaxInterval <= 0 {
 		o.MaxInterval = defaultMaxInterval
 	}
-	if o.Timeout <= 0 {
+	if o.Timeout == 0 {
 		o.Timeout = defaultWaitTimeout
 	}
 	o.MaxInterval = max(o.MaxInterval, o.PollingInterval)
@@ -72,23 +84,31 @@ func (e *PollingError) Error() string {
 	return msg
 }
 
-// PollingTimeoutError is returned by WaitForCompletion when the job is still
-// running after [PollingOptions.Timeout].
+// PollingTimeoutError is returned by WaitForCompletion when the job had not ended
+// when the budget ([PollingOptions.Timeout]) ran out.
 type PollingTimeoutError struct {
 	JobID string
 	// Last status seen, empty when no status read succeeded.
 	Status  string
 	Elapsed time.Duration
 	Timeout time.Duration
+	// Why the final status read failed, when it failed in a way that may pass
+	// (408, 429, 5xx, transport error, empty answer, timeout). Nil otherwise.
+	Cause error
 }
 
 func (e *PollingTimeoutError) Error() string {
-	msg := fmt.Sprintf("job %s did not end within %s (waited %s)", e.JobID, e.Timeout, e.Elapsed.Round(time.Millisecond))
+	msg := fmt.Sprintf("job %s did not end within %s (waited %s)", e.JobID, max(e.Timeout, 0), e.Elapsed.Round(time.Millisecond))
 	if e.Status != "" {
 		msg += ", last status: " + e.Status
 	}
+	if e.Cause != nil {
+		msg += "; final status read failed: " + e.Cause.Error()
+	}
 	return msg
 }
+
+func (e *PollingTimeoutError) Unwrap() error { return e.Cause }
 
 // jobStatuses names the statuses that end a wait. Split spells them in lowercase.
 type jobStatuses struct {
@@ -107,8 +127,11 @@ var (
 // server for up to `hold`. The first error from longPoll, or the end of that
 // minute, switches the rest of the wait to plain polling with get. Reads are
 // spaced by the polling interval: PollingInterval at first, one second longer
-// after each read, up to MaxInterval. No sleep runs past opts.Timeout. state
-// returns the job's status and error message.
+// after each read, up to MaxInterval. No sleep runs past opts.Timeout. When the
+// budget runs out during a sleep, or is spent before the first request, one final
+// plain read follows (no retries, finalReadLimit), so a job that ended
+// meanwhile is returned. state returns the job's status and error message. get
+// passes `extra` on to its request.
 func waitForJob[T any](
 	ctx context.Context,
 	jobID string,
@@ -116,7 +139,7 @@ func waitForJob[T any](
 	statuses jobStatuses,
 	state func(*T) (status, errorMessage string),
 	longPoll func(ctx context.Context, hold time.Duration) (*T, error),
-	get func(ctx context.Context) (*T, error),
+	get func(ctx context.Context, extra ...option.RequestOption) (*T, error),
 ) (*T, error) {
 	opts = opts.withDefaults()
 	start := time.Now()
@@ -126,8 +149,16 @@ func waitForJob[T any](
 	// before any read. The next read waits until lastRead + interval.
 	lastRead := start
 	lastStatus := ""
-	timedOut := func() error {
-		return &PollingTimeoutError{JobID: jobID, Status: lastStatus, Elapsed: time.Since(start), Timeout: opts.Timeout}
+	timedOut := func(cause error) error {
+		return &PollingTimeoutError{JobID: jobID, Status: lastStatus, Elapsed: time.Since(start), Timeout: opts.Timeout, Cause: cause}
+	}
+	// Whether a request started after the latest sleep. Once the budget is spent, the
+	// final read is made only if none has: the budget ran out during a sleep, or
+	// before the first request.
+	requestedSinceSleep := false
+	sleep := func() error {
+		requestedSinceSleep = false
+		return sleepUntil(ctx, earlier(lastRead.Add(interval), deadline))
 	}
 
 	for {
@@ -137,6 +168,7 @@ func waitForJob[T any](
 				longPoll = nil
 			} else {
 				askedAt := time.Now()
+				requestedSinceSleep = true
 				res, err := longPoll(ctx, hold)
 				switch {
 				case err == nil && res != nil:
@@ -150,20 +182,40 @@ func waitForJob[T any](
 			}
 		}
 		if job == nil {
-			if !time.Now().Before(deadline) {
-				return nil, timedOut()
+			if requestedSinceSleep && !time.Now().Before(deadline) {
+				return nil, timedOut(nil)
 			}
-			if err := sleepUntil(ctx, earlier(lastRead.Add(interval), deadline)); err != nil {
+			if err := sleep(); err != nil {
 				return nil, err
 			}
-			res, err := get(ctx)
-			if err != nil {
+			final := !time.Now().Before(deadline)
+			readCtx, cancelRead := ctx, context.CancelFunc(func() {})
+			var extra []option.RequestOption
+			if final {
+				// One try under its own limit. No request timeout of ours, so a shorter
+				// one the caller configured still applies.
+				readCtx, cancelRead = context.WithTimeout(ctx, finalReadLimit)
+				extra = []option.RequestOption{option.WithMaxRetries(0)}
+			}
+			requestedSinceSleep = true
+			res, err := get(readCtx, extra...)
+			readLimitPassed := errors.Is(readCtx.Err(), context.DeadlineExceeded)
+			cancelRead()
+			if err == nil && res == nil {
+				err = fmt.Errorf("llamacloud: empty status response for job %s", jobID)
+			}
+			switch {
+			case err == nil:
+				job, lastRead = res, time.Now()
+			case ctx.Err() != nil:
+				return nil, ctx.Err()
+			case !final || isPermanent(err):
 				return nil, err
+			case readLimitPassed:
+				return nil, timedOut(fmt.Errorf("final status read did not finish within %gs", finalReadLimit.Seconds()))
+			default:
+				return nil, timedOut(err)
 			}
-			if res == nil {
-				return nil, fmt.Errorf("llamacloud: empty status response for job %s", jobID)
-			}
-			job, lastRead = res, time.Now()
 		}
 
 		status, errorMessage := state(job)
@@ -174,13 +226,13 @@ func waitForJob[T any](
 		if slices.Contains(statuses.failed, status) {
 			return nil, &PollingError{JobID: jobID, Status: status, ErrorMessage: errorMessage}
 		}
-		if time.Since(start) > opts.Timeout {
-			return nil, timedOut()
+		if !time.Now().Before(deadline) {
+			return nil, timedOut(nil)
 		}
 
 		if longPoll != nil {
 			// Answered early: wait out the rest of the interval before asking again.
-			if err := sleepUntil(ctx, earlier(lastRead.Add(interval), deadline)); err != nil {
+			if err := sleep(); err != nil {
 				return nil, err
 			}
 		}
@@ -188,16 +240,27 @@ func waitForJob[T any](
 	}
 }
 
+// isPermanent reports whether err is an API answer that asking again won't change:
+// a 4xx other than 408 (request timeout) and 429 (rate limited).
+func isPermanent(err error) bool {
+	var apiErr *Error
+	if !errors.As(err, &apiErr) {
+		return false
+	}
+	code := apiErr.StatusCode
+	return code >= 400 && code < 500 && code != http.StatusRequestTimeout && code != http.StatusTooManyRequests
+}
+
 // longPollHoldAt returns how long the next long-poll request may hold, `waited`
-// into a wait with the given budget. ok is false once less than a second of the
-// long-poll window is left, so the wait should switch to plain polling. The hold
-// never exceeds what is left of the window or the budget, and is never negative.
+// into a wait with the given budget. ok is false once the budget is spent or less
+// than a second of the long-poll window is left, so the wait should switch to
+// plain polling. The hold never exceeds what is left of the window or the budget.
 func longPollHoldAt(waited, budget time.Duration) (hold time.Duration, ok bool) {
 	windowLeft := longPollWindow - waited
-	if windowLeft < longPollMinWindowLeft {
+	if windowLeft < longPollMinWindowLeft || waited >= budget {
 		return 0, false
 	}
-	return max(0, min(longPollHold, windowLeft, budget-waited)), true
+	return min(longPollHold, windowLeft, budget-waited), true
 }
 
 // longPollOptions adds what one long-poll request needs to the caller's options:
