@@ -229,6 +229,10 @@ type CodeItem struct {
 	Value string `json:"value" api:"required"`
 	// List of bounding boxes
 	Bbox []BBox `json:"bbox" api:"nullable"`
+	// Agentic Max: a short generated description of the Mermaid diagram this code
+	// block holds, when no image item surrounds it. Model-written, not printed on the
+	// page; absent when not generated
+	Description string `json:"description" api:"nullable"`
 	// Programming language identifier
 	Language string `json:"language" api:"nullable"`
 	// Code block item type
@@ -240,6 +244,7 @@ type CodeItem struct {
 		Md          respjson.Field
 		Value       respjson.Field
 		Bbox        respjson.Field
+		Description respjson.Field
 		Language    respjson.Field
 		Type        respjson.Field
 		ExtraFields map[string]respjson.Field
@@ -304,9 +309,10 @@ func (r *FooterItem) UnmarshalJSON(data []byte) error {
 //
 // Use the methods beginning with 'As' to cast the union to one of its variants.
 type FooterItemItemUnion struct {
-	Md    string `json:"md"`
-	Value string `json:"value"`
-	Bbox  []BBox `json:"bbox"`
+	Md          string `json:"md"`
+	Value       string `json:"value"`
+	Bbox        []BBox `json:"bbox"`
+	Description string `json:"description"`
 	// This field is from variant [CodeItem].
 	Language string `json:"language"`
 	// Any of "code", "heading", "image", "link", "list", "table", "text".
@@ -340,6 +346,7 @@ type FooterItemItemUnion struct {
 		Md              respjson.Field
 		Value           respjson.Field
 		Bbox            respjson.Field
+		Description     respjson.Field
 		Language        respjson.Field
 		Type            respjson.Field
 		Level           respjson.Field
@@ -3508,9 +3515,10 @@ func (r *HeaderItem) UnmarshalJSON(data []byte) error {
 //
 // Use the methods beginning with 'As' to cast the union to one of its variants.
 type HeaderItemItemUnion struct {
-	Md    string `json:"md"`
-	Value string `json:"value"`
-	Bbox  []BBox `json:"bbox"`
+	Md          string `json:"md"`
+	Value       string `json:"value"`
+	Bbox        []BBox `json:"bbox"`
+	Description string `json:"description"`
 	// This field is from variant [CodeItem].
 	Language string `json:"language"`
 	// Any of "code", "heading", "image", "link", "list", "table", "text".
@@ -3544,6 +3552,7 @@ type HeaderItemItemUnion struct {
 		Md              respjson.Field
 		Value           respjson.Field
 		Bbox            respjson.Field
+		Description     respjson.Field
 		Language        respjson.Field
 		Type            respjson.Field
 		Level           respjson.Field
@@ -3706,6 +3715,9 @@ type ImageItem struct {
 	URL string `json:"url" api:"required"`
 	// List of bounding boxes
 	Bbox []BBox `json:"bbox" api:"nullable"`
+	// Agentic Max: a short generated description of the chart or diagram this image
+	// holds. Model-written, not printed on the page; absent when not generated
+	Description string `json:"description" api:"nullable"`
 	// Image item type
 	//
 	// Any of "image".
@@ -3716,6 +3728,7 @@ type ImageItem struct {
 		Md          respjson.Field
 		URL         respjson.Field
 		Bbox        respjson.Field
+		Description respjson.Field
 		Type        respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
@@ -3973,6 +3986,10 @@ type TableItem struct {
 	// Spreadsheet tables with input_options.spreadsheet.extract_cell_styles: each
 	// styled cell by address, with its text and background colors
 	CellStyles []TableItemCellStyle `json:"cell_styles" api:"nullable"`
+	// Agentic Max: a short generated description of the table or of the chart it was
+	// transcribed from. Model-written, not printed on the page; absent when not
+	// generated
+	Description string `json:"description" api:"nullable"`
 	// List of page numbers with tables that were merged into this table (e.g., [1, 2,
 	// 3, 4])
 	MergedFromPages []int64 `json:"merged_from_pages" api:"nullable"`
@@ -3994,6 +4011,7 @@ type TableItem struct {
 		Rows            respjson.Field
 		Bbox            respjson.Field
 		CellStyles      respjson.Field
+		Description     respjson.Field
 		MergedFromPages respjson.Field
 		MergedIntoPage  respjson.Field
 		ParseConcerns   respjson.Field
@@ -4887,9 +4905,10 @@ func (r *ParsingGetResponseItemsPageStructuredResultPage) UnmarshalJSON(data []b
 //
 // Use the methods beginning with 'As' to cast the union to one of its variants.
 type ParsingGetResponseItemsPageStructuredResultPageItemUnion struct {
-	Md    string `json:"md"`
-	Value string `json:"value"`
-	Bbox  []BBox `json:"bbox"`
+	Md          string `json:"md"`
+	Value       string `json:"value"`
+	Bbox        []BBox `json:"bbox"`
+	Description string `json:"description"`
 	// This field is from variant [CodeItem].
 	Language string `json:"language"`
 	// Any of "code", "footer", "header", "heading", "image", "link", "list", "table",
@@ -4925,6 +4944,7 @@ type ParsingGetResponseItemsPageStructuredResultPageItemUnion struct {
 		Md              respjson.Field
 		Value           respjson.Field
 		Bbox            respjson.Field
+		Description     respjson.Field
 		Language        respjson.Field
 		Type            respjson.Field
 		Items           respjson.Field
@@ -6072,9 +6092,10 @@ func (r *ParsingGetCompletionResponseItemsPageStructuredResultPage) UnmarshalJSO
 //
 // Use the methods beginning with 'As' to cast the union to one of its variants.
 type ParsingGetCompletionResponseItemsPageStructuredResultPageItemUnion struct {
-	Md    string `json:"md"`
-	Value string `json:"value"`
-	Bbox  []BBox `json:"bbox"`
+	Md          string `json:"md"`
+	Value       string `json:"value"`
+	Bbox        []BBox `json:"bbox"`
+	Description string `json:"description"`
 	// This field is from variant [CodeItem].
 	Language string `json:"language"`
 	// Any of "code", "footer", "header", "heading", "image", "link", "list", "table",
@@ -6110,6 +6131,7 @@ type ParsingGetCompletionResponseItemsPageStructuredResultPageItemUnion struct {
 		Md              respjson.Field
 		Value           respjson.Field
 		Bbox            respjson.Field
+		Description     respjson.Field
 		Language        respjson.Field
 		Type            respjson.Field
 		Items           respjson.Field
