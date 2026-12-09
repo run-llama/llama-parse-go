@@ -180,10 +180,6 @@ Methods:
 - <code title="post /api/v2/extract/{job_id}/review/reject">client.Extract.Review.<a href="https://pkg.go.dev/github.com/run-llama/llama-parse-go#ExtractReviewService.Reject">Reject</a>(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>, jobID <a href="https://pkg.go.dev/builtin#string">string</a>, params <a href="https://pkg.go.dev/github.com/run-llama/llama-parse-go">llamacloud</a>.<a href="https://pkg.go.dev/github.com/run-llama/llama-parse-go#ExtractReviewRejectParams">ExtractReviewRejectParams</a>) (\*<a href="https://pkg.go.dev/github.com/run-llama/llama-parse-go">llamacloud</a>.<a href="https://pkg.go.dev/github.com/run-llama/llama-parse-go#ExtractReview">ExtractReview</a>, <a href="https://pkg.go.dev/builtin#error">error</a>)</code>
 - <code title="post /api/v2/extract/{job_id}/review/reopen">client.Extract.Review.<a href="https://pkg.go.dev/github.com/run-llama/llama-parse-go#ExtractReviewService.Reopen">Reopen</a>(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>, jobID <a href="https://pkg.go.dev/builtin#string">string</a>, params <a href="https://pkg.go.dev/github.com/run-llama/llama-parse-go">llamacloud</a>.<a href="https://pkg.go.dev/github.com/run-llama/llama-parse-go#ExtractReviewReopenParams">ExtractReviewReopenParams</a>) (\*<a href="https://pkg.go.dev/github.com/run-llama/llama-parse-go">llamacloud</a>.<a href="https://pkg.go.dev/github.com/run-llama/llama-parse-go#ExtractReview">ExtractReview</a>, <a href="https://pkg.go.dev/builtin#error">error</a>)</code>
 
-# Classifier
-
-## Jobs
-
 # Batches
 
 Response Types:
