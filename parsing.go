@@ -4210,6 +4210,8 @@ type ParsingNewResponse struct {
 	Status ParsingNewResponseStatus `json:"status" api:"required"`
 	// Creation datetime
 	CreatedAt time.Time `json:"created_at" api:"nullable" format:"date-time"`
+	// Machine-readable failure reason when status is FAILED; null if it has no code
+	ErrorCode string `json:"error_code" api:"nullable"`
 	// Error details when status is FAILED
 	ErrorMessage string `json:"error_message" api:"nullable"`
 	// Optional display name for this parse job
@@ -4228,6 +4230,7 @@ type ParsingNewResponse struct {
 		ProjectID    respjson.Field
 		Status       respjson.Field
 		CreatedAt    respjson.Field
+		ErrorCode    respjson.Field
 		ErrorMessage respjson.Field
 		Name         respjson.Field
 		Tier         respjson.Field
@@ -4286,6 +4289,8 @@ type ParsingListResponse struct {
 	Status ParsingListResponseStatus `json:"status" api:"required"`
 	// Creation datetime
 	CreatedAt time.Time `json:"created_at" api:"nullable" format:"date-time"`
+	// Machine-readable failure reason when status is FAILED; null if it has no code
+	ErrorCode string `json:"error_code" api:"nullable"`
 	// Error details when status is FAILED
 	ErrorMessage string `json:"error_message" api:"nullable"`
 	// Optional display name for this parse job
@@ -4304,6 +4309,7 @@ type ParsingListResponse struct {
 		ProjectID    respjson.Field
 		Status       respjson.Field
 		CreatedAt    respjson.Field
+		ErrorCode    respjson.Field
 		ErrorMessage respjson.Field
 		Name         respjson.Field
 		Tier         respjson.Field
@@ -4387,6 +4393,8 @@ type ParsingCancelResponse struct {
 	Status ParsingCancelResponseStatus `json:"status" api:"required"`
 	// Creation datetime
 	CreatedAt time.Time `json:"created_at" api:"nullable" format:"date-time"`
+	// Machine-readable failure reason when status is FAILED; null if it has no code
+	ErrorCode string `json:"error_code" api:"nullable"`
 	// Error details when status is FAILED
 	ErrorMessage string `json:"error_message" api:"nullable"`
 	// Optional display name for this parse job
@@ -4405,6 +4413,7 @@ type ParsingCancelResponse struct {
 		ProjectID    respjson.Field
 		Status       respjson.Field
 		CreatedAt    respjson.Field
+		ErrorCode    respjson.Field
 		ErrorMessage respjson.Field
 		Name         respjson.Field
 		Tier         respjson.Field
@@ -4517,6 +4526,8 @@ type ParsingGetResponseJob struct {
 	Status string `json:"status" api:"required"`
 	// Creation datetime
 	CreatedAt time.Time `json:"created_at" api:"nullable" format:"date-time"`
+	// Machine-readable failure reason when status is FAILED; null if it has no code
+	ErrorCode string `json:"error_code" api:"nullable"`
 	// Error details when status is FAILED
 	ErrorMessage string `json:"error_message" api:"nullable"`
 	// Optional display name for this parse job
@@ -4535,6 +4546,7 @@ type ParsingGetResponseJob struct {
 		ProjectID    respjson.Field
 		Status       respjson.Field
 		CreatedAt    respjson.Field
+		ErrorCode    respjson.Field
 		ErrorMessage respjson.Field
 		Name         respjson.Field
 		Tier         respjson.Field
@@ -5688,6 +5700,8 @@ type ParsingGetCompletionResponseJob struct {
 	Status string `json:"status" api:"required"`
 	// Creation datetime
 	CreatedAt time.Time `json:"created_at" api:"nullable" format:"date-time"`
+	// Machine-readable failure reason when status is FAILED; null if it has no code
+	ErrorCode string `json:"error_code" api:"nullable"`
 	// Error details when status is FAILED
 	ErrorMessage string `json:"error_message" api:"nullable"`
 	// Optional display name for this parse job
@@ -5706,6 +5720,7 @@ type ParsingGetCompletionResponseJob struct {
 		ProjectID    respjson.Field
 		Status       respjson.Field
 		CreatedAt    respjson.Field
+		ErrorCode    respjson.Field
 		ErrorMessage respjson.Field
 		Name         respjson.Field
 		Tier         respjson.Field
