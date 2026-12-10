@@ -4211,7 +4211,7 @@ type ParsingNewResponse struct {
 	// Creation datetime
 	CreatedAt time.Time `json:"created_at" api:"nullable" format:"date-time"`
 	// Machine-readable failure reason when status is FAILED; null if it has no code
-	ErrorCode string `json:"error_code" api:"nullable"`
+	ErrorCode ParsingNewResponseErrorCode `json:"error_code" api:"nullable"`
 	// Error details when status is FAILED
 	ErrorMessage string `json:"error_message" api:"nullable"`
 	// Optional display name for this parse job
@@ -4259,6 +4259,47 @@ const (
 	ParsingNewResponseStatusRunning   ParsingNewResponseStatus = "RUNNING"
 )
 
+// Machine-readable failure reason when status is FAILED; null if it has no code
+type ParsingNewResponseErrorCode string
+
+const (
+	ParsingNewResponseErrorCodeAutoModeAndCostOptimizerConflict ParsingNewResponseErrorCode = "AUTO_MODE_AND_COST_OPTIMIZER_CONFLICT"
+	ParsingNewResponseErrorCodeContentPolicyRefusal             ParsingNewResponseErrorCode = "CONTENT_POLICY_REFUSAL"
+	ParsingNewResponseErrorCodeDocumentConversionError          ParsingNewResponseErrorCode = "DOCUMENT_CONVERSION_ERROR"
+	ParsingNewResponseErrorCodeDocumentConversionTimeout        ParsingNewResponseErrorCode = "DOCUMENT_CONVERSION_TIMEOUT"
+	ParsingNewResponseErrorCodeDocumentTooLarge                 ParsingNewResponseErrorCode = "DOCUMENT_TOO_LARGE"
+	ParsingNewResponseErrorCodeFileIsCorrupt                    ParsingNewResponseErrorCode = "FILE_IS_CORRUPT"
+	ParsingNewResponseErrorCodeFileIsEmpty                      ParsingNewResponseErrorCode = "FILE_IS_EMPTY"
+	ParsingNewResponseErrorCodeInputFileNotFound                ParsingNewResponseErrorCode = "INPUT_FILE_NOT_FOUND"
+	ParsingNewResponseErrorCodeInternalError                    ParsingNewResponseErrorCode = "INTERNAL_ERROR"
+	ParsingNewResponseErrorCodeInvalidPageRange                 ParsingNewResponseErrorCode = "INVALID_PAGE_RANGE"
+	ParsingNewResponseErrorCodeInvalidTierVersionCombination    ParsingNewResponseErrorCode = "INVALID_TIER_VERSION_COMBINATION"
+	ParsingNewResponseErrorCodeJobExpire                        ParsingNewResponseErrorCode = "JOB_EXPIRE"
+	ParsingNewResponseErrorCodeNoDataFoundInFile                ParsingNewResponseErrorCode = "NO_DATA_FOUND_IN_FILE"
+	ParsingNewResponseErrorCodeOfficeFileIsBroken               ParsingNewResponseErrorCode = "OFFICE_FILE_IS_BROKEN"
+	ParsingNewResponseErrorCodePageFailureToleranceExceeded     ParsingNewResponseErrorCode = "PAGE_FAILURE_TOLERANCE_EXCEEDED"
+	ParsingNewResponseErrorCodePdfIsBroken                      ParsingNewResponseErrorCode = "PDF_IS_BROKEN"
+	ParsingNewResponseErrorCodePdfIsProtected                   ParsingNewResponseErrorCode = "PDF_IS_PROTECTED"
+	ParsingNewResponseErrorCodeProcessingSizeLimitExceeded      ParsingNewResponseErrorCode = "PROCESSING_SIZE_LIMIT_EXCEEDED"
+	ParsingNewResponseErrorCodeSpreadsheetProcessingError       ParsingNewResponseErrorCode = "SPREADSHEET_PROCESSING_ERROR"
+	ParsingNewResponseErrorCodeTimeout                          ParsingNewResponseErrorCode = "TIMEOUT"
+	ParsingNewResponseErrorCodeUnsupportedFileType              ParsingNewResponseErrorCode = "UNSUPPORTED_FILE_TYPE"
+	ParsingNewResponseErrorCodeUnsupportedImageFormat           ParsingNewResponseErrorCode = "UNSUPPORTED_IMAGE_FORMAT"
+	ParsingNewResponseErrorCodeURLAccessForbidden               ParsingNewResponseErrorCode = "URL_ACCESS_FORBIDDEN"
+	ParsingNewResponseErrorCodeURLBadRequest                    ParsingNewResponseErrorCode = "URL_BAD_REQUEST"
+	ParsingNewResponseErrorCodeURLClientError                   ParsingNewResponseErrorCode = "URL_CLIENT_ERROR"
+	ParsingNewResponseErrorCodeURLConnectionError               ParsingNewResponseErrorCode = "URL_CONNECTION_ERROR"
+	ParsingNewResponseErrorCodeURLDNSError                      ParsingNewResponseErrorCode = "URL_DNS_ERROR"
+	ParsingNewResponseErrorCodeURLFetchTimeout                  ParsingNewResponseErrorCode = "URL_FETCH_TIMEOUT"
+	ParsingNewResponseErrorCodeURLGone                          ParsingNewResponseErrorCode = "URL_GONE"
+	ParsingNewResponseErrorCodeURLNotFound                      ParsingNewResponseErrorCode = "URL_NOT_FOUND"
+	ParsingNewResponseErrorCodeURLRateLimited                   ParsingNewResponseErrorCode = "URL_RATE_LIMITED"
+	ParsingNewResponseErrorCodeURLRequiresAuth                  ParsingNewResponseErrorCode = "URL_REQUIRES_AUTH"
+	ParsingNewResponseErrorCodeURLServerError                   ParsingNewResponseErrorCode = "URL_SERVER_ERROR"
+	ParsingNewResponseErrorCodeURLTlsError                      ParsingNewResponseErrorCode = "URL_TLS_ERROR"
+	ParsingNewResponseErrorCodeWorkerCrash                      ParsingNewResponseErrorCode = "WORKER_CRASH"
+)
+
 // Usage recorded against a job.
 type ParsingNewResponseUsage struct {
 	// Total credits billed against this job. Null until billing has recorded it.
@@ -4290,7 +4331,7 @@ type ParsingListResponse struct {
 	// Creation datetime
 	CreatedAt time.Time `json:"created_at" api:"nullable" format:"date-time"`
 	// Machine-readable failure reason when status is FAILED; null if it has no code
-	ErrorCode string `json:"error_code" api:"nullable"`
+	ErrorCode ParsingListResponseErrorCode `json:"error_code" api:"nullable"`
 	// Error details when status is FAILED
 	ErrorMessage string `json:"error_message" api:"nullable"`
 	// Optional display name for this parse job
@@ -4336,6 +4377,47 @@ const (
 	ParsingListResponseStatusFailed    ParsingListResponseStatus = "FAILED"
 	ParsingListResponseStatusPending   ParsingListResponseStatus = "PENDING"
 	ParsingListResponseStatusRunning   ParsingListResponseStatus = "RUNNING"
+)
+
+// Machine-readable failure reason when status is FAILED; null if it has no code
+type ParsingListResponseErrorCode string
+
+const (
+	ParsingListResponseErrorCodeAutoModeAndCostOptimizerConflict ParsingListResponseErrorCode = "AUTO_MODE_AND_COST_OPTIMIZER_CONFLICT"
+	ParsingListResponseErrorCodeContentPolicyRefusal             ParsingListResponseErrorCode = "CONTENT_POLICY_REFUSAL"
+	ParsingListResponseErrorCodeDocumentConversionError          ParsingListResponseErrorCode = "DOCUMENT_CONVERSION_ERROR"
+	ParsingListResponseErrorCodeDocumentConversionTimeout        ParsingListResponseErrorCode = "DOCUMENT_CONVERSION_TIMEOUT"
+	ParsingListResponseErrorCodeDocumentTooLarge                 ParsingListResponseErrorCode = "DOCUMENT_TOO_LARGE"
+	ParsingListResponseErrorCodeFileIsCorrupt                    ParsingListResponseErrorCode = "FILE_IS_CORRUPT"
+	ParsingListResponseErrorCodeFileIsEmpty                      ParsingListResponseErrorCode = "FILE_IS_EMPTY"
+	ParsingListResponseErrorCodeInputFileNotFound                ParsingListResponseErrorCode = "INPUT_FILE_NOT_FOUND"
+	ParsingListResponseErrorCodeInternalError                    ParsingListResponseErrorCode = "INTERNAL_ERROR"
+	ParsingListResponseErrorCodeInvalidPageRange                 ParsingListResponseErrorCode = "INVALID_PAGE_RANGE"
+	ParsingListResponseErrorCodeInvalidTierVersionCombination    ParsingListResponseErrorCode = "INVALID_TIER_VERSION_COMBINATION"
+	ParsingListResponseErrorCodeJobExpire                        ParsingListResponseErrorCode = "JOB_EXPIRE"
+	ParsingListResponseErrorCodeNoDataFoundInFile                ParsingListResponseErrorCode = "NO_DATA_FOUND_IN_FILE"
+	ParsingListResponseErrorCodeOfficeFileIsBroken               ParsingListResponseErrorCode = "OFFICE_FILE_IS_BROKEN"
+	ParsingListResponseErrorCodePageFailureToleranceExceeded     ParsingListResponseErrorCode = "PAGE_FAILURE_TOLERANCE_EXCEEDED"
+	ParsingListResponseErrorCodePdfIsBroken                      ParsingListResponseErrorCode = "PDF_IS_BROKEN"
+	ParsingListResponseErrorCodePdfIsProtected                   ParsingListResponseErrorCode = "PDF_IS_PROTECTED"
+	ParsingListResponseErrorCodeProcessingSizeLimitExceeded      ParsingListResponseErrorCode = "PROCESSING_SIZE_LIMIT_EXCEEDED"
+	ParsingListResponseErrorCodeSpreadsheetProcessingError       ParsingListResponseErrorCode = "SPREADSHEET_PROCESSING_ERROR"
+	ParsingListResponseErrorCodeTimeout                          ParsingListResponseErrorCode = "TIMEOUT"
+	ParsingListResponseErrorCodeUnsupportedFileType              ParsingListResponseErrorCode = "UNSUPPORTED_FILE_TYPE"
+	ParsingListResponseErrorCodeUnsupportedImageFormat           ParsingListResponseErrorCode = "UNSUPPORTED_IMAGE_FORMAT"
+	ParsingListResponseErrorCodeURLAccessForbidden               ParsingListResponseErrorCode = "URL_ACCESS_FORBIDDEN"
+	ParsingListResponseErrorCodeURLBadRequest                    ParsingListResponseErrorCode = "URL_BAD_REQUEST"
+	ParsingListResponseErrorCodeURLClientError                   ParsingListResponseErrorCode = "URL_CLIENT_ERROR"
+	ParsingListResponseErrorCodeURLConnectionError               ParsingListResponseErrorCode = "URL_CONNECTION_ERROR"
+	ParsingListResponseErrorCodeURLDNSError                      ParsingListResponseErrorCode = "URL_DNS_ERROR"
+	ParsingListResponseErrorCodeURLFetchTimeout                  ParsingListResponseErrorCode = "URL_FETCH_TIMEOUT"
+	ParsingListResponseErrorCodeURLGone                          ParsingListResponseErrorCode = "URL_GONE"
+	ParsingListResponseErrorCodeURLNotFound                      ParsingListResponseErrorCode = "URL_NOT_FOUND"
+	ParsingListResponseErrorCodeURLRateLimited                   ParsingListResponseErrorCode = "URL_RATE_LIMITED"
+	ParsingListResponseErrorCodeURLRequiresAuth                  ParsingListResponseErrorCode = "URL_REQUIRES_AUTH"
+	ParsingListResponseErrorCodeURLServerError                   ParsingListResponseErrorCode = "URL_SERVER_ERROR"
+	ParsingListResponseErrorCodeURLTlsError                      ParsingListResponseErrorCode = "URL_TLS_ERROR"
+	ParsingListResponseErrorCodeWorkerCrash                      ParsingListResponseErrorCode = "WORKER_CRASH"
 )
 
 // Usage recorded against a job.
@@ -4394,7 +4476,7 @@ type ParsingCancelResponse struct {
 	// Creation datetime
 	CreatedAt time.Time `json:"created_at" api:"nullable" format:"date-time"`
 	// Machine-readable failure reason when status is FAILED; null if it has no code
-	ErrorCode string `json:"error_code" api:"nullable"`
+	ErrorCode ParsingCancelResponseErrorCode `json:"error_code" api:"nullable"`
 	// Error details when status is FAILED
 	ErrorMessage string `json:"error_message" api:"nullable"`
 	// Optional display name for this parse job
@@ -4440,6 +4522,47 @@ const (
 	ParsingCancelResponseStatusFailed    ParsingCancelResponseStatus = "FAILED"
 	ParsingCancelResponseStatusPending   ParsingCancelResponseStatus = "PENDING"
 	ParsingCancelResponseStatusRunning   ParsingCancelResponseStatus = "RUNNING"
+)
+
+// Machine-readable failure reason when status is FAILED; null if it has no code
+type ParsingCancelResponseErrorCode string
+
+const (
+	ParsingCancelResponseErrorCodeAutoModeAndCostOptimizerConflict ParsingCancelResponseErrorCode = "AUTO_MODE_AND_COST_OPTIMIZER_CONFLICT"
+	ParsingCancelResponseErrorCodeContentPolicyRefusal             ParsingCancelResponseErrorCode = "CONTENT_POLICY_REFUSAL"
+	ParsingCancelResponseErrorCodeDocumentConversionError          ParsingCancelResponseErrorCode = "DOCUMENT_CONVERSION_ERROR"
+	ParsingCancelResponseErrorCodeDocumentConversionTimeout        ParsingCancelResponseErrorCode = "DOCUMENT_CONVERSION_TIMEOUT"
+	ParsingCancelResponseErrorCodeDocumentTooLarge                 ParsingCancelResponseErrorCode = "DOCUMENT_TOO_LARGE"
+	ParsingCancelResponseErrorCodeFileIsCorrupt                    ParsingCancelResponseErrorCode = "FILE_IS_CORRUPT"
+	ParsingCancelResponseErrorCodeFileIsEmpty                      ParsingCancelResponseErrorCode = "FILE_IS_EMPTY"
+	ParsingCancelResponseErrorCodeInputFileNotFound                ParsingCancelResponseErrorCode = "INPUT_FILE_NOT_FOUND"
+	ParsingCancelResponseErrorCodeInternalError                    ParsingCancelResponseErrorCode = "INTERNAL_ERROR"
+	ParsingCancelResponseErrorCodeInvalidPageRange                 ParsingCancelResponseErrorCode = "INVALID_PAGE_RANGE"
+	ParsingCancelResponseErrorCodeInvalidTierVersionCombination    ParsingCancelResponseErrorCode = "INVALID_TIER_VERSION_COMBINATION"
+	ParsingCancelResponseErrorCodeJobExpire                        ParsingCancelResponseErrorCode = "JOB_EXPIRE"
+	ParsingCancelResponseErrorCodeNoDataFoundInFile                ParsingCancelResponseErrorCode = "NO_DATA_FOUND_IN_FILE"
+	ParsingCancelResponseErrorCodeOfficeFileIsBroken               ParsingCancelResponseErrorCode = "OFFICE_FILE_IS_BROKEN"
+	ParsingCancelResponseErrorCodePageFailureToleranceExceeded     ParsingCancelResponseErrorCode = "PAGE_FAILURE_TOLERANCE_EXCEEDED"
+	ParsingCancelResponseErrorCodePdfIsBroken                      ParsingCancelResponseErrorCode = "PDF_IS_BROKEN"
+	ParsingCancelResponseErrorCodePdfIsProtected                   ParsingCancelResponseErrorCode = "PDF_IS_PROTECTED"
+	ParsingCancelResponseErrorCodeProcessingSizeLimitExceeded      ParsingCancelResponseErrorCode = "PROCESSING_SIZE_LIMIT_EXCEEDED"
+	ParsingCancelResponseErrorCodeSpreadsheetProcessingError       ParsingCancelResponseErrorCode = "SPREADSHEET_PROCESSING_ERROR"
+	ParsingCancelResponseErrorCodeTimeout                          ParsingCancelResponseErrorCode = "TIMEOUT"
+	ParsingCancelResponseErrorCodeUnsupportedFileType              ParsingCancelResponseErrorCode = "UNSUPPORTED_FILE_TYPE"
+	ParsingCancelResponseErrorCodeUnsupportedImageFormat           ParsingCancelResponseErrorCode = "UNSUPPORTED_IMAGE_FORMAT"
+	ParsingCancelResponseErrorCodeURLAccessForbidden               ParsingCancelResponseErrorCode = "URL_ACCESS_FORBIDDEN"
+	ParsingCancelResponseErrorCodeURLBadRequest                    ParsingCancelResponseErrorCode = "URL_BAD_REQUEST"
+	ParsingCancelResponseErrorCodeURLClientError                   ParsingCancelResponseErrorCode = "URL_CLIENT_ERROR"
+	ParsingCancelResponseErrorCodeURLConnectionError               ParsingCancelResponseErrorCode = "URL_CONNECTION_ERROR"
+	ParsingCancelResponseErrorCodeURLDNSError                      ParsingCancelResponseErrorCode = "URL_DNS_ERROR"
+	ParsingCancelResponseErrorCodeURLFetchTimeout                  ParsingCancelResponseErrorCode = "URL_FETCH_TIMEOUT"
+	ParsingCancelResponseErrorCodeURLGone                          ParsingCancelResponseErrorCode = "URL_GONE"
+	ParsingCancelResponseErrorCodeURLNotFound                      ParsingCancelResponseErrorCode = "URL_NOT_FOUND"
+	ParsingCancelResponseErrorCodeURLRateLimited                   ParsingCancelResponseErrorCode = "URL_RATE_LIMITED"
+	ParsingCancelResponseErrorCodeURLRequiresAuth                  ParsingCancelResponseErrorCode = "URL_REQUIRES_AUTH"
+	ParsingCancelResponseErrorCodeURLServerError                   ParsingCancelResponseErrorCode = "URL_SERVER_ERROR"
+	ParsingCancelResponseErrorCodeURLTlsError                      ParsingCancelResponseErrorCode = "URL_TLS_ERROR"
+	ParsingCancelResponseErrorCodeWorkerCrash                      ParsingCancelResponseErrorCode = "WORKER_CRASH"
 )
 
 // Usage recorded against a job.
