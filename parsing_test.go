@@ -64,6 +64,7 @@ func TestParsingNewWithOptionalParams(t *testing.T) {
 			},
 			Spreadsheet: llamacloud.ParsingNewParamsInputOptionsSpreadsheet{
 				DetectSubTablesInSheets:         llamacloud.Bool(true),
+				ExtractCellStyles:               llamacloud.Bool(true),
 				ForceFormulaComputationInSheets: llamacloud.Bool(true),
 				IncludeHiddenSheets:             llamacloud.Bool(true),
 			},

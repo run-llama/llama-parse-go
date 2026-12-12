@@ -5057,7 +5057,7 @@ type PipelineUpdateParams struct {
 	// The ID of the ManagedPipeline this playground pipeline is linked to.
 	ManagedPipelineID param.Opt[string] `json:"managed_pipeline_id,omitzero" format:"uuid"`
 	Name              param.Opt[string] `json:"name,omitzero"`
-	// Status of the pipeline deployment.
+	// Ignored; the server sets the pipeline's status.
 	Status          param.Opt[string]                        `json:"status,omitzero"`
 	EmbeddingConfig PipelineUpdateParamsEmbeddingConfigUnion `json:"embedding_config,omitzero"`
 	// Configuration for the transformation.

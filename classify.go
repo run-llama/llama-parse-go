@@ -442,9 +442,9 @@ type ClassifyNewResponse struct {
 	UpdatedAt time.Time `json:"updated_at" api:"nullable" format:"date-time"`
 	// Usage recorded against a classify job.
 	//
-	// Classify bills through the parse job it runs on a file input, so that parse
-	// job's credits are the whole total. A job run on a parse job you created bills
-	// nothing of its own: `parse_credits` is null and `credits` is 0.
+	// A job on a file input totals the classification and the parse job Classify ran;
+	// `credits` stays null until both are recorded. A job run on a parse job you
+	// created bills only the classification: `parse_credits` is null.
 	Usage ClassifyNewResponseUsage `json:"usage" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -496,20 +496,24 @@ const (
 
 // Usage recorded against a classify job.
 //
-// Classify bills through the parse job it runs on a file input, so that parse
-// job's credits are the whole total. A job run on a parse job you created bills
-// nothing of its own: `parse_credits` is null and `credits` is 0.
+// A job on a file input totals the classification and the parse job Classify ran;
+// `credits` stays null until both are recorded. A job run on a parse job you
+// created bills only the classification: `parse_credits` is null.
 type ClassifyNewResponseUsage struct {
+	// Credits billed for the classification itself. 0 when not charged; null until
+	// recorded.
+	ClassifyCredits float64 `json:"classify_credits" api:"nullable"`
 	// Total credits billed against this job. Null until billing has recorded it.
 	Credits float64 `json:"credits" api:"nullable"`
 	// Credits billed against the parse job Classify ran on the input file
 	ParseCredits float64 `json:"parse_credits" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		Credits      respjson.Field
-		ParseCredits respjson.Field
-		ExtraFields  map[string]respjson.Field
-		raw          string
+		ClassifyCredits respjson.Field
+		Credits         respjson.Field
+		ParseCredits    respjson.Field
+		ExtraFields     map[string]respjson.Field
+		raw             string
 	} `json:"-"`
 }
 
@@ -555,9 +559,9 @@ type ClassifyListResponse struct {
 	UpdatedAt time.Time `json:"updated_at" api:"nullable" format:"date-time"`
 	// Usage recorded against a classify job.
 	//
-	// Classify bills through the parse job it runs on a file input, so that parse
-	// job's credits are the whole total. A job run on a parse job you created bills
-	// nothing of its own: `parse_credits` is null and `credits` is 0.
+	// A job on a file input totals the classification and the parse job Classify ran;
+	// `credits` stays null until both are recorded. A job run on a parse job you
+	// created bills only the classification: `parse_credits` is null.
 	Usage ClassifyListResponseUsage `json:"usage" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -609,20 +613,24 @@ const (
 
 // Usage recorded against a classify job.
 //
-// Classify bills through the parse job it runs on a file input, so that parse
-// job's credits are the whole total. A job run on a parse job you created bills
-// nothing of its own: `parse_credits` is null and `credits` is 0.
+// A job on a file input totals the classification and the parse job Classify ran;
+// `credits` stays null until both are recorded. A job run on a parse job you
+// created bills only the classification: `parse_credits` is null.
 type ClassifyListResponseUsage struct {
+	// Credits billed for the classification itself. 0 when not charged; null until
+	// recorded.
+	ClassifyCredits float64 `json:"classify_credits" api:"nullable"`
 	// Total credits billed against this job. Null until billing has recorded it.
 	Credits float64 `json:"credits" api:"nullable"`
 	// Credits billed against the parse job Classify ran on the input file
 	ParseCredits float64 `json:"parse_credits" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		Credits      respjson.Field
-		ParseCredits respjson.Field
-		ExtraFields  map[string]respjson.Field
-		raw          string
+		ClassifyCredits respjson.Field
+		Credits         respjson.Field
+		ParseCredits    respjson.Field
+		ExtraFields     map[string]respjson.Field
+		raw             string
 	} `json:"-"`
 }
 
@@ -689,9 +697,9 @@ type ClassifyCancelResponse struct {
 	UpdatedAt time.Time `json:"updated_at" api:"nullable" format:"date-time"`
 	// Usage recorded against a classify job.
 	//
-	// Classify bills through the parse job it runs on a file input, so that parse
-	// job's credits are the whole total. A job run on a parse job you created bills
-	// nothing of its own: `parse_credits` is null and `credits` is 0.
+	// A job on a file input totals the classification and the parse job Classify ran;
+	// `credits` stays null until both are recorded. A job run on a parse job you
+	// created bills only the classification: `parse_credits` is null.
 	Usage ClassifyCancelResponseUsage `json:"usage" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -743,20 +751,24 @@ const (
 
 // Usage recorded against a classify job.
 //
-// Classify bills through the parse job it runs on a file input, so that parse
-// job's credits are the whole total. A job run on a parse job you created bills
-// nothing of its own: `parse_credits` is null and `credits` is 0.
+// A job on a file input totals the classification and the parse job Classify ran;
+// `credits` stays null until both are recorded. A job run on a parse job you
+// created bills only the classification: `parse_credits` is null.
 type ClassifyCancelResponseUsage struct {
+	// Credits billed for the classification itself. 0 when not charged; null until
+	// recorded.
+	ClassifyCredits float64 `json:"classify_credits" api:"nullable"`
 	// Total credits billed against this job. Null until billing has recorded it.
 	Credits float64 `json:"credits" api:"nullable"`
 	// Credits billed against the parse job Classify ran on the input file
 	ParseCredits float64 `json:"parse_credits" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		Credits      respjson.Field
-		ParseCredits respjson.Field
-		ExtraFields  map[string]respjson.Field
-		raw          string
+		ClassifyCredits respjson.Field
+		Credits         respjson.Field
+		ParseCredits    respjson.Field
+		ExtraFields     map[string]respjson.Field
+		raw             string
 	} `json:"-"`
 }
 
@@ -802,9 +814,9 @@ type ClassifyGetResponse struct {
 	UpdatedAt time.Time `json:"updated_at" api:"nullable" format:"date-time"`
 	// Usage recorded against a classify job.
 	//
-	// Classify bills through the parse job it runs on a file input, so that parse
-	// job's credits are the whole total. A job run on a parse job you created bills
-	// nothing of its own: `parse_credits` is null and `credits` is 0.
+	// A job on a file input totals the classification and the parse job Classify ran;
+	// `credits` stays null until both are recorded. A job run on a parse job you
+	// created bills only the classification: `parse_credits` is null.
 	Usage ClassifyGetResponseUsage `json:"usage" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -856,20 +868,24 @@ const (
 
 // Usage recorded against a classify job.
 //
-// Classify bills through the parse job it runs on a file input, so that parse
-// job's credits are the whole total. A job run on a parse job you created bills
-// nothing of its own: `parse_credits` is null and `credits` is 0.
+// A job on a file input totals the classification and the parse job Classify ran;
+// `credits` stays null until both are recorded. A job run on a parse job you
+// created bills only the classification: `parse_credits` is null.
 type ClassifyGetResponseUsage struct {
+	// Credits billed for the classification itself. 0 when not charged; null until
+	// recorded.
+	ClassifyCredits float64 `json:"classify_credits" api:"nullable"`
 	// Total credits billed against this job. Null until billing has recorded it.
 	Credits float64 `json:"credits" api:"nullable"`
 	// Credits billed against the parse job Classify ran on the input file
 	ParseCredits float64 `json:"parse_credits" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		Credits      respjson.Field
-		ParseCredits respjson.Field
-		ExtraFields  map[string]respjson.Field
-		raw          string
+		ClassifyCredits respjson.Field
+		Credits         respjson.Field
+		ParseCredits    respjson.Field
+		ExtraFields     map[string]respjson.Field
+		raw             string
 	} `json:"-"`
 }
 
@@ -915,9 +931,9 @@ type ClassifyGetCompletionResponse struct {
 	UpdatedAt time.Time `json:"updated_at" api:"nullable" format:"date-time"`
 	// Usage recorded against a classify job.
 	//
-	// Classify bills through the parse job it runs on a file input, so that parse
-	// job's credits are the whole total. A job run on a parse job you created bills
-	// nothing of its own: `parse_credits` is null and `credits` is 0.
+	// A job on a file input totals the classification and the parse job Classify ran;
+	// `credits` stays null until both are recorded. A job run on a parse job you
+	// created bills only the classification: `parse_credits` is null.
 	Usage ClassifyGetCompletionResponseUsage `json:"usage" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -969,20 +985,24 @@ const (
 
 // Usage recorded against a classify job.
 //
-// Classify bills through the parse job it runs on a file input, so that parse
-// job's credits are the whole total. A job run on a parse job you created bills
-// nothing of its own: `parse_credits` is null and `credits` is 0.
+// A job on a file input totals the classification and the parse job Classify ran;
+// `credits` stays null until both are recorded. A job run on a parse job you
+// created bills only the classification: `parse_credits` is null.
 type ClassifyGetCompletionResponseUsage struct {
+	// Credits billed for the classification itself. 0 when not charged; null until
+	// recorded.
+	ClassifyCredits float64 `json:"classify_credits" api:"nullable"`
 	// Total credits billed against this job. Null until billing has recorded it.
 	Credits float64 `json:"credits" api:"nullable"`
 	// Credits billed against the parse job Classify ran on the input file
 	ParseCredits float64 `json:"parse_credits" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		Credits      respjson.Field
-		ParseCredits respjson.Field
-		ExtraFields  map[string]respjson.Field
-		raw          string
+		ClassifyCredits respjson.Field
+		Credits         respjson.Field
+		ParseCredits    respjson.Field
+		ExtraFields     map[string]respjson.Field
+		raw             string
 	} `json:"-"`
 }
 

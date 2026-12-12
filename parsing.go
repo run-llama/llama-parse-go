@@ -229,6 +229,10 @@ type CodeItem struct {
 	Value string `json:"value" api:"required"`
 	// List of bounding boxes
 	Bbox []BBox `json:"bbox" api:"nullable"`
+	// Agentic Max: a short generated description of the Mermaid diagram this code
+	// block holds, when no image item surrounds it. Model-written, not printed on the
+	// page; absent when not generated
+	Description string `json:"description" api:"nullable"`
 	// Programming language identifier
 	Language string `json:"language" api:"nullable"`
 	// Code block item type
@@ -240,6 +244,7 @@ type CodeItem struct {
 		Md          respjson.Field
 		Value       respjson.Field
 		Bbox        respjson.Field
+		Description respjson.Field
 		Language    respjson.Field
 		Type        respjson.Field
 		ExtraFields map[string]respjson.Field
@@ -304,9 +309,10 @@ func (r *FooterItem) UnmarshalJSON(data []byte) error {
 //
 // Use the methods beginning with 'As' to cast the union to one of its variants.
 type FooterItemItemUnion struct {
-	Md    string `json:"md"`
-	Value string `json:"value"`
-	Bbox  []BBox `json:"bbox"`
+	Md          string `json:"md"`
+	Value       string `json:"value"`
+	Bbox        []BBox `json:"bbox"`
+	Description string `json:"description"`
 	// This field is from variant [CodeItem].
 	Language string `json:"language"`
 	// Any of "code", "heading", "image", "link", "list", "table", "text".
@@ -329,6 +335,8 @@ type FooterItemItemUnion struct {
 	// This field is from variant [TableItem].
 	Rows [][]*TableItemRowUnion `json:"rows"`
 	// This field is from variant [TableItem].
+	CellStyles []TableItemCellStyle `json:"cell_styles"`
+	// This field is from variant [TableItem].
 	MergedFromPages []int64 `json:"merged_from_pages"`
 	// This field is from variant [TableItem].
 	MergedIntoPage int64 `json:"merged_into_page"`
@@ -338,6 +346,7 @@ type FooterItemItemUnion struct {
 		Md              respjson.Field
 		Value           respjson.Field
 		Bbox            respjson.Field
+		Description     respjson.Field
 		Language        respjson.Field
 		Type            respjson.Field
 		Level           respjson.Field
@@ -349,6 +358,7 @@ type FooterItemItemUnion struct {
 		Csv             respjson.Field
 		HTML            respjson.Field
 		Rows            respjson.Field
+		CellStyles      respjson.Field
 		MergedFromPages respjson.Field
 		MergedIntoPage  respjson.Field
 		ParseConcerns   respjson.Field
@@ -3505,9 +3515,10 @@ func (r *HeaderItem) UnmarshalJSON(data []byte) error {
 //
 // Use the methods beginning with 'As' to cast the union to one of its variants.
 type HeaderItemItemUnion struct {
-	Md    string `json:"md"`
-	Value string `json:"value"`
-	Bbox  []BBox `json:"bbox"`
+	Md          string `json:"md"`
+	Value       string `json:"value"`
+	Bbox        []BBox `json:"bbox"`
+	Description string `json:"description"`
 	// This field is from variant [CodeItem].
 	Language string `json:"language"`
 	// Any of "code", "heading", "image", "link", "list", "table", "text".
@@ -3530,6 +3541,8 @@ type HeaderItemItemUnion struct {
 	// This field is from variant [TableItem].
 	Rows [][]*TableItemRowUnion `json:"rows"`
 	// This field is from variant [TableItem].
+	CellStyles []TableItemCellStyle `json:"cell_styles"`
+	// This field is from variant [TableItem].
 	MergedFromPages []int64 `json:"merged_from_pages"`
 	// This field is from variant [TableItem].
 	MergedIntoPage int64 `json:"merged_into_page"`
@@ -3539,6 +3552,7 @@ type HeaderItemItemUnion struct {
 		Md              respjson.Field
 		Value           respjson.Field
 		Bbox            respjson.Field
+		Description     respjson.Field
 		Language        respjson.Field
 		Type            respjson.Field
 		Level           respjson.Field
@@ -3550,6 +3564,7 @@ type HeaderItemItemUnion struct {
 		Csv             respjson.Field
 		HTML            respjson.Field
 		Rows            respjson.Field
+		CellStyles      respjson.Field
 		MergedFromPages respjson.Field
 		MergedIntoPage  respjson.Field
 		ParseConcerns   respjson.Field
@@ -3700,6 +3715,9 @@ type ImageItem struct {
 	URL string `json:"url" api:"required"`
 	// List of bounding boxes
 	Bbox []BBox `json:"bbox" api:"nullable"`
+	// Agentic Max: a short generated description of the chart or diagram this image
+	// holds. Model-written, not printed on the page; absent when not generated
+	Description string `json:"description" api:"nullable"`
 	// Image item type
 	//
 	// Any of "image".
@@ -3710,6 +3728,7 @@ type ImageItem struct {
 		Md          respjson.Field
 		URL         respjson.Field
 		Bbox        respjson.Field
+		Description respjson.Field
 		Type        respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
@@ -3964,6 +3983,13 @@ type TableItem struct {
 	Rows [][]*TableItemRowUnion `json:"rows" api:"required"`
 	// List of bounding boxes
 	Bbox []BBox `json:"bbox" api:"nullable"`
+	// Spreadsheet tables with input_options.spreadsheet.extract_cell_styles: each
+	// styled cell by address, with its text and background colors
+	CellStyles []TableItemCellStyle `json:"cell_styles" api:"nullable"`
+	// Agentic Max: a short generated description of the table or of the chart it was
+	// transcribed from. Model-written, not printed on the page; absent when not
+	// generated
+	Description string `json:"description" api:"nullable"`
 	// List of page numbers with tables that were merged into this table (e.g., [1, 2,
 	// 3, 4])
 	MergedFromPages []int64 `json:"merged_from_pages" api:"nullable"`
@@ -3984,6 +4010,8 @@ type TableItem struct {
 		Md              respjson.Field
 		Rows            respjson.Field
 		Bbox            respjson.Field
+		CellStyles      respjson.Field
+		Description     respjson.Field
 		MergedFromPages respjson.Field
 		MergedIntoPage  respjson.Field
 		ParseConcerns   respjson.Field
@@ -4032,6 +4060,78 @@ func (u TableItemRowUnion) AsFloat() (v float64) {
 func (u TableItemRowUnion) RawJSON() string { return u.JSON.raw }
 
 func (r *TableItemRowUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// A styled spreadsheet cell: the facts that differ from Excel's default look.
+type TableItemCellStyle struct {
+	// Cell address in the sheet, e.g. 'B3'
+	Cell string `json:"cell" api:"required"`
+	// Cell fill color as lowercase #rrggbb, when the cell is filled
+	BackgroundColor string `json:"background_color" api:"nullable"`
+	// Bold text
+	Bold bool `json:"bold" api:"nullable"`
+	// Text color as lowercase #rrggbb, when not the default black
+	Color string `json:"color" api:"nullable"`
+	// Italic text
+	Italic bool `json:"italic" api:"nullable"`
+	// A rich-text cell's runs, in order, when parts of its text differ in look
+	Runs []TableItemCellStyleRun `json:"runs" api:"nullable"`
+	// Struck-through text
+	Strikethrough bool `json:"strikethrough" api:"nullable"`
+	// Underlined text
+	Underline bool `json:"underline" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Cell            respjson.Field
+		BackgroundColor respjson.Field
+		Bold            respjson.Field
+		Color           respjson.Field
+		Italic          respjson.Field
+		Runs            respjson.Field
+		Strikethrough   respjson.Field
+		Underline       respjson.Field
+		ExtraFields     map[string]respjson.Field
+		raw             string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r TableItemCellStyle) RawJSON() string { return r.JSON.raw }
+func (r *TableItemCellStyle) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// One run of a rich-text spreadsheet cell: its text and the font it shows.
+type TableItemCellStyleRun struct {
+	// The run's text
+	Text string `json:"text" api:"required"`
+	// Bold text
+	Bold bool `json:"bold" api:"nullable"`
+	// Text color as lowercase #rrggbb, when not the default black
+	Color string `json:"color" api:"nullable"`
+	// Italic text
+	Italic bool `json:"italic" api:"nullable"`
+	// Struck-through text
+	Strikethrough bool `json:"strikethrough" api:"nullable"`
+	// Underlined text
+	Underline bool `json:"underline" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Text          respjson.Field
+		Bold          respjson.Field
+		Color         respjson.Field
+		Italic        respjson.Field
+		Strikethrough respjson.Field
+		Underline     respjson.Field
+		ExtraFields   map[string]respjson.Field
+		raw           string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r TableItemCellStyleRun) RawJSON() string { return r.JSON.raw }
+func (r *TableItemCellStyleRun) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -4110,6 +4210,8 @@ type ParsingNewResponse struct {
 	Status ParsingNewResponseStatus `json:"status" api:"required"`
 	// Creation datetime
 	CreatedAt time.Time `json:"created_at" api:"nullable" format:"date-time"`
+	// Machine-readable failure reason when status is FAILED; null if it has no code
+	ErrorCode ParsingNewResponseErrorCode `json:"error_code" api:"nullable"`
 	// Error details when status is FAILED
 	ErrorMessage string `json:"error_message" api:"nullable"`
 	// Optional display name for this parse job
@@ -4128,6 +4230,7 @@ type ParsingNewResponse struct {
 		ProjectID    respjson.Field
 		Status       respjson.Field
 		CreatedAt    respjson.Field
+		ErrorCode    respjson.Field
 		ErrorMessage respjson.Field
 		Name         respjson.Field
 		Tier         respjson.Field
@@ -4154,6 +4257,47 @@ const (
 	ParsingNewResponseStatusFailed    ParsingNewResponseStatus = "FAILED"
 	ParsingNewResponseStatusPending   ParsingNewResponseStatus = "PENDING"
 	ParsingNewResponseStatusRunning   ParsingNewResponseStatus = "RUNNING"
+)
+
+// Machine-readable failure reason when status is FAILED; null if it has no code
+type ParsingNewResponseErrorCode string
+
+const (
+	ParsingNewResponseErrorCodeAutoModeAndCostOptimizerConflict ParsingNewResponseErrorCode = "AUTO_MODE_AND_COST_OPTIMIZER_CONFLICT"
+	ParsingNewResponseErrorCodeContentPolicyRefusal             ParsingNewResponseErrorCode = "CONTENT_POLICY_REFUSAL"
+	ParsingNewResponseErrorCodeDocumentConversionError          ParsingNewResponseErrorCode = "DOCUMENT_CONVERSION_ERROR"
+	ParsingNewResponseErrorCodeDocumentConversionTimeout        ParsingNewResponseErrorCode = "DOCUMENT_CONVERSION_TIMEOUT"
+	ParsingNewResponseErrorCodeDocumentTooLarge                 ParsingNewResponseErrorCode = "DOCUMENT_TOO_LARGE"
+	ParsingNewResponseErrorCodeFileIsCorrupt                    ParsingNewResponseErrorCode = "FILE_IS_CORRUPT"
+	ParsingNewResponseErrorCodeFileIsEmpty                      ParsingNewResponseErrorCode = "FILE_IS_EMPTY"
+	ParsingNewResponseErrorCodeInputFileNotFound                ParsingNewResponseErrorCode = "INPUT_FILE_NOT_FOUND"
+	ParsingNewResponseErrorCodeInternalError                    ParsingNewResponseErrorCode = "INTERNAL_ERROR"
+	ParsingNewResponseErrorCodeInvalidPageRange                 ParsingNewResponseErrorCode = "INVALID_PAGE_RANGE"
+	ParsingNewResponseErrorCodeInvalidTierVersionCombination    ParsingNewResponseErrorCode = "INVALID_TIER_VERSION_COMBINATION"
+	ParsingNewResponseErrorCodeJobExpire                        ParsingNewResponseErrorCode = "JOB_EXPIRE"
+	ParsingNewResponseErrorCodeNoDataFoundInFile                ParsingNewResponseErrorCode = "NO_DATA_FOUND_IN_FILE"
+	ParsingNewResponseErrorCodeOfficeFileIsBroken               ParsingNewResponseErrorCode = "OFFICE_FILE_IS_BROKEN"
+	ParsingNewResponseErrorCodePageFailureToleranceExceeded     ParsingNewResponseErrorCode = "PAGE_FAILURE_TOLERANCE_EXCEEDED"
+	ParsingNewResponseErrorCodePdfIsBroken                      ParsingNewResponseErrorCode = "PDF_IS_BROKEN"
+	ParsingNewResponseErrorCodePdfIsProtected                   ParsingNewResponseErrorCode = "PDF_IS_PROTECTED"
+	ParsingNewResponseErrorCodeProcessingSizeLimitExceeded      ParsingNewResponseErrorCode = "PROCESSING_SIZE_LIMIT_EXCEEDED"
+	ParsingNewResponseErrorCodeSpreadsheetProcessingError       ParsingNewResponseErrorCode = "SPREADSHEET_PROCESSING_ERROR"
+	ParsingNewResponseErrorCodeTimeout                          ParsingNewResponseErrorCode = "TIMEOUT"
+	ParsingNewResponseErrorCodeUnsupportedFileType              ParsingNewResponseErrorCode = "UNSUPPORTED_FILE_TYPE"
+	ParsingNewResponseErrorCodeUnsupportedImageFormat           ParsingNewResponseErrorCode = "UNSUPPORTED_IMAGE_FORMAT"
+	ParsingNewResponseErrorCodeURLAccessForbidden               ParsingNewResponseErrorCode = "URL_ACCESS_FORBIDDEN"
+	ParsingNewResponseErrorCodeURLBadRequest                    ParsingNewResponseErrorCode = "URL_BAD_REQUEST"
+	ParsingNewResponseErrorCodeURLClientError                   ParsingNewResponseErrorCode = "URL_CLIENT_ERROR"
+	ParsingNewResponseErrorCodeURLConnectionError               ParsingNewResponseErrorCode = "URL_CONNECTION_ERROR"
+	ParsingNewResponseErrorCodeURLDNSError                      ParsingNewResponseErrorCode = "URL_DNS_ERROR"
+	ParsingNewResponseErrorCodeURLFetchTimeout                  ParsingNewResponseErrorCode = "URL_FETCH_TIMEOUT"
+	ParsingNewResponseErrorCodeURLGone                          ParsingNewResponseErrorCode = "URL_GONE"
+	ParsingNewResponseErrorCodeURLNotFound                      ParsingNewResponseErrorCode = "URL_NOT_FOUND"
+	ParsingNewResponseErrorCodeURLRateLimited                   ParsingNewResponseErrorCode = "URL_RATE_LIMITED"
+	ParsingNewResponseErrorCodeURLRequiresAuth                  ParsingNewResponseErrorCode = "URL_REQUIRES_AUTH"
+	ParsingNewResponseErrorCodeURLServerError                   ParsingNewResponseErrorCode = "URL_SERVER_ERROR"
+	ParsingNewResponseErrorCodeURLTlsError                      ParsingNewResponseErrorCode = "URL_TLS_ERROR"
+	ParsingNewResponseErrorCodeWorkerCrash                      ParsingNewResponseErrorCode = "WORKER_CRASH"
 )
 
 // Usage recorded against a job.
@@ -4186,6 +4330,8 @@ type ParsingListResponse struct {
 	Status ParsingListResponseStatus `json:"status" api:"required"`
 	// Creation datetime
 	CreatedAt time.Time `json:"created_at" api:"nullable" format:"date-time"`
+	// Machine-readable failure reason when status is FAILED; null if it has no code
+	ErrorCode ParsingListResponseErrorCode `json:"error_code" api:"nullable"`
 	// Error details when status is FAILED
 	ErrorMessage string `json:"error_message" api:"nullable"`
 	// Optional display name for this parse job
@@ -4204,6 +4350,7 @@ type ParsingListResponse struct {
 		ProjectID    respjson.Field
 		Status       respjson.Field
 		CreatedAt    respjson.Field
+		ErrorCode    respjson.Field
 		ErrorMessage respjson.Field
 		Name         respjson.Field
 		Tier         respjson.Field
@@ -4230,6 +4377,47 @@ const (
 	ParsingListResponseStatusFailed    ParsingListResponseStatus = "FAILED"
 	ParsingListResponseStatusPending   ParsingListResponseStatus = "PENDING"
 	ParsingListResponseStatusRunning   ParsingListResponseStatus = "RUNNING"
+)
+
+// Machine-readable failure reason when status is FAILED; null if it has no code
+type ParsingListResponseErrorCode string
+
+const (
+	ParsingListResponseErrorCodeAutoModeAndCostOptimizerConflict ParsingListResponseErrorCode = "AUTO_MODE_AND_COST_OPTIMIZER_CONFLICT"
+	ParsingListResponseErrorCodeContentPolicyRefusal             ParsingListResponseErrorCode = "CONTENT_POLICY_REFUSAL"
+	ParsingListResponseErrorCodeDocumentConversionError          ParsingListResponseErrorCode = "DOCUMENT_CONVERSION_ERROR"
+	ParsingListResponseErrorCodeDocumentConversionTimeout        ParsingListResponseErrorCode = "DOCUMENT_CONVERSION_TIMEOUT"
+	ParsingListResponseErrorCodeDocumentTooLarge                 ParsingListResponseErrorCode = "DOCUMENT_TOO_LARGE"
+	ParsingListResponseErrorCodeFileIsCorrupt                    ParsingListResponseErrorCode = "FILE_IS_CORRUPT"
+	ParsingListResponseErrorCodeFileIsEmpty                      ParsingListResponseErrorCode = "FILE_IS_EMPTY"
+	ParsingListResponseErrorCodeInputFileNotFound                ParsingListResponseErrorCode = "INPUT_FILE_NOT_FOUND"
+	ParsingListResponseErrorCodeInternalError                    ParsingListResponseErrorCode = "INTERNAL_ERROR"
+	ParsingListResponseErrorCodeInvalidPageRange                 ParsingListResponseErrorCode = "INVALID_PAGE_RANGE"
+	ParsingListResponseErrorCodeInvalidTierVersionCombination    ParsingListResponseErrorCode = "INVALID_TIER_VERSION_COMBINATION"
+	ParsingListResponseErrorCodeJobExpire                        ParsingListResponseErrorCode = "JOB_EXPIRE"
+	ParsingListResponseErrorCodeNoDataFoundInFile                ParsingListResponseErrorCode = "NO_DATA_FOUND_IN_FILE"
+	ParsingListResponseErrorCodeOfficeFileIsBroken               ParsingListResponseErrorCode = "OFFICE_FILE_IS_BROKEN"
+	ParsingListResponseErrorCodePageFailureToleranceExceeded     ParsingListResponseErrorCode = "PAGE_FAILURE_TOLERANCE_EXCEEDED"
+	ParsingListResponseErrorCodePdfIsBroken                      ParsingListResponseErrorCode = "PDF_IS_BROKEN"
+	ParsingListResponseErrorCodePdfIsProtected                   ParsingListResponseErrorCode = "PDF_IS_PROTECTED"
+	ParsingListResponseErrorCodeProcessingSizeLimitExceeded      ParsingListResponseErrorCode = "PROCESSING_SIZE_LIMIT_EXCEEDED"
+	ParsingListResponseErrorCodeSpreadsheetProcessingError       ParsingListResponseErrorCode = "SPREADSHEET_PROCESSING_ERROR"
+	ParsingListResponseErrorCodeTimeout                          ParsingListResponseErrorCode = "TIMEOUT"
+	ParsingListResponseErrorCodeUnsupportedFileType              ParsingListResponseErrorCode = "UNSUPPORTED_FILE_TYPE"
+	ParsingListResponseErrorCodeUnsupportedImageFormat           ParsingListResponseErrorCode = "UNSUPPORTED_IMAGE_FORMAT"
+	ParsingListResponseErrorCodeURLAccessForbidden               ParsingListResponseErrorCode = "URL_ACCESS_FORBIDDEN"
+	ParsingListResponseErrorCodeURLBadRequest                    ParsingListResponseErrorCode = "URL_BAD_REQUEST"
+	ParsingListResponseErrorCodeURLClientError                   ParsingListResponseErrorCode = "URL_CLIENT_ERROR"
+	ParsingListResponseErrorCodeURLConnectionError               ParsingListResponseErrorCode = "URL_CONNECTION_ERROR"
+	ParsingListResponseErrorCodeURLDNSError                      ParsingListResponseErrorCode = "URL_DNS_ERROR"
+	ParsingListResponseErrorCodeURLFetchTimeout                  ParsingListResponseErrorCode = "URL_FETCH_TIMEOUT"
+	ParsingListResponseErrorCodeURLGone                          ParsingListResponseErrorCode = "URL_GONE"
+	ParsingListResponseErrorCodeURLNotFound                      ParsingListResponseErrorCode = "URL_NOT_FOUND"
+	ParsingListResponseErrorCodeURLRateLimited                   ParsingListResponseErrorCode = "URL_RATE_LIMITED"
+	ParsingListResponseErrorCodeURLRequiresAuth                  ParsingListResponseErrorCode = "URL_REQUIRES_AUTH"
+	ParsingListResponseErrorCodeURLServerError                   ParsingListResponseErrorCode = "URL_SERVER_ERROR"
+	ParsingListResponseErrorCodeURLTlsError                      ParsingListResponseErrorCode = "URL_TLS_ERROR"
+	ParsingListResponseErrorCodeWorkerCrash                      ParsingListResponseErrorCode = "WORKER_CRASH"
 )
 
 // Usage recorded against a job.
@@ -4287,6 +4475,8 @@ type ParsingCancelResponse struct {
 	Status ParsingCancelResponseStatus `json:"status" api:"required"`
 	// Creation datetime
 	CreatedAt time.Time `json:"created_at" api:"nullable" format:"date-time"`
+	// Machine-readable failure reason when status is FAILED; null if it has no code
+	ErrorCode ParsingCancelResponseErrorCode `json:"error_code" api:"nullable"`
 	// Error details when status is FAILED
 	ErrorMessage string `json:"error_message" api:"nullable"`
 	// Optional display name for this parse job
@@ -4305,6 +4495,7 @@ type ParsingCancelResponse struct {
 		ProjectID    respjson.Field
 		Status       respjson.Field
 		CreatedAt    respjson.Field
+		ErrorCode    respjson.Field
 		ErrorMessage respjson.Field
 		Name         respjson.Field
 		Tier         respjson.Field
@@ -4331,6 +4522,47 @@ const (
 	ParsingCancelResponseStatusFailed    ParsingCancelResponseStatus = "FAILED"
 	ParsingCancelResponseStatusPending   ParsingCancelResponseStatus = "PENDING"
 	ParsingCancelResponseStatusRunning   ParsingCancelResponseStatus = "RUNNING"
+)
+
+// Machine-readable failure reason when status is FAILED; null if it has no code
+type ParsingCancelResponseErrorCode string
+
+const (
+	ParsingCancelResponseErrorCodeAutoModeAndCostOptimizerConflict ParsingCancelResponseErrorCode = "AUTO_MODE_AND_COST_OPTIMIZER_CONFLICT"
+	ParsingCancelResponseErrorCodeContentPolicyRefusal             ParsingCancelResponseErrorCode = "CONTENT_POLICY_REFUSAL"
+	ParsingCancelResponseErrorCodeDocumentConversionError          ParsingCancelResponseErrorCode = "DOCUMENT_CONVERSION_ERROR"
+	ParsingCancelResponseErrorCodeDocumentConversionTimeout        ParsingCancelResponseErrorCode = "DOCUMENT_CONVERSION_TIMEOUT"
+	ParsingCancelResponseErrorCodeDocumentTooLarge                 ParsingCancelResponseErrorCode = "DOCUMENT_TOO_LARGE"
+	ParsingCancelResponseErrorCodeFileIsCorrupt                    ParsingCancelResponseErrorCode = "FILE_IS_CORRUPT"
+	ParsingCancelResponseErrorCodeFileIsEmpty                      ParsingCancelResponseErrorCode = "FILE_IS_EMPTY"
+	ParsingCancelResponseErrorCodeInputFileNotFound                ParsingCancelResponseErrorCode = "INPUT_FILE_NOT_FOUND"
+	ParsingCancelResponseErrorCodeInternalError                    ParsingCancelResponseErrorCode = "INTERNAL_ERROR"
+	ParsingCancelResponseErrorCodeInvalidPageRange                 ParsingCancelResponseErrorCode = "INVALID_PAGE_RANGE"
+	ParsingCancelResponseErrorCodeInvalidTierVersionCombination    ParsingCancelResponseErrorCode = "INVALID_TIER_VERSION_COMBINATION"
+	ParsingCancelResponseErrorCodeJobExpire                        ParsingCancelResponseErrorCode = "JOB_EXPIRE"
+	ParsingCancelResponseErrorCodeNoDataFoundInFile                ParsingCancelResponseErrorCode = "NO_DATA_FOUND_IN_FILE"
+	ParsingCancelResponseErrorCodeOfficeFileIsBroken               ParsingCancelResponseErrorCode = "OFFICE_FILE_IS_BROKEN"
+	ParsingCancelResponseErrorCodePageFailureToleranceExceeded     ParsingCancelResponseErrorCode = "PAGE_FAILURE_TOLERANCE_EXCEEDED"
+	ParsingCancelResponseErrorCodePdfIsBroken                      ParsingCancelResponseErrorCode = "PDF_IS_BROKEN"
+	ParsingCancelResponseErrorCodePdfIsProtected                   ParsingCancelResponseErrorCode = "PDF_IS_PROTECTED"
+	ParsingCancelResponseErrorCodeProcessingSizeLimitExceeded      ParsingCancelResponseErrorCode = "PROCESSING_SIZE_LIMIT_EXCEEDED"
+	ParsingCancelResponseErrorCodeSpreadsheetProcessingError       ParsingCancelResponseErrorCode = "SPREADSHEET_PROCESSING_ERROR"
+	ParsingCancelResponseErrorCodeTimeout                          ParsingCancelResponseErrorCode = "TIMEOUT"
+	ParsingCancelResponseErrorCodeUnsupportedFileType              ParsingCancelResponseErrorCode = "UNSUPPORTED_FILE_TYPE"
+	ParsingCancelResponseErrorCodeUnsupportedImageFormat           ParsingCancelResponseErrorCode = "UNSUPPORTED_IMAGE_FORMAT"
+	ParsingCancelResponseErrorCodeURLAccessForbidden               ParsingCancelResponseErrorCode = "URL_ACCESS_FORBIDDEN"
+	ParsingCancelResponseErrorCodeURLBadRequest                    ParsingCancelResponseErrorCode = "URL_BAD_REQUEST"
+	ParsingCancelResponseErrorCodeURLClientError                   ParsingCancelResponseErrorCode = "URL_CLIENT_ERROR"
+	ParsingCancelResponseErrorCodeURLConnectionError               ParsingCancelResponseErrorCode = "URL_CONNECTION_ERROR"
+	ParsingCancelResponseErrorCodeURLDNSError                      ParsingCancelResponseErrorCode = "URL_DNS_ERROR"
+	ParsingCancelResponseErrorCodeURLFetchTimeout                  ParsingCancelResponseErrorCode = "URL_FETCH_TIMEOUT"
+	ParsingCancelResponseErrorCodeURLGone                          ParsingCancelResponseErrorCode = "URL_GONE"
+	ParsingCancelResponseErrorCodeURLNotFound                      ParsingCancelResponseErrorCode = "URL_NOT_FOUND"
+	ParsingCancelResponseErrorCodeURLRateLimited                   ParsingCancelResponseErrorCode = "URL_RATE_LIMITED"
+	ParsingCancelResponseErrorCodeURLRequiresAuth                  ParsingCancelResponseErrorCode = "URL_REQUIRES_AUTH"
+	ParsingCancelResponseErrorCodeURLServerError                   ParsingCancelResponseErrorCode = "URL_SERVER_ERROR"
+	ParsingCancelResponseErrorCodeURLTlsError                      ParsingCancelResponseErrorCode = "URL_TLS_ERROR"
+	ParsingCancelResponseErrorCodeWorkerCrash                      ParsingCancelResponseErrorCode = "WORKER_CRASH"
 )
 
 // Usage recorded against a job.
@@ -4417,6 +4649,8 @@ type ParsingGetResponseJob struct {
 	Status string `json:"status" api:"required"`
 	// Creation datetime
 	CreatedAt time.Time `json:"created_at" api:"nullable" format:"date-time"`
+	// Machine-readable failure reason when status is FAILED; null if it has no code
+	ErrorCode string `json:"error_code" api:"nullable"`
 	// Error details when status is FAILED
 	ErrorMessage string `json:"error_message" api:"nullable"`
 	// Optional display name for this parse job
@@ -4435,6 +4669,7 @@ type ParsingGetResponseJob struct {
 		ProjectID    respjson.Field
 		Status       respjson.Field
 		CreatedAt    respjson.Field
+		ErrorCode    respjson.Field
 		ErrorMessage respjson.Field
 		Name         respjson.Field
 		Tier         respjson.Field
@@ -4805,9 +5040,10 @@ func (r *ParsingGetResponseItemsPageStructuredResultPage) UnmarshalJSON(data []b
 //
 // Use the methods beginning with 'As' to cast the union to one of its variants.
 type ParsingGetResponseItemsPageStructuredResultPageItemUnion struct {
-	Md    string `json:"md"`
-	Value string `json:"value"`
-	Bbox  []BBox `json:"bbox"`
+	Md          string `json:"md"`
+	Value       string `json:"value"`
+	Bbox        []BBox `json:"bbox"`
+	Description string `json:"description"`
 	// This field is from variant [CodeItem].
 	Language string `json:"language"`
 	// Any of "code", "footer", "header", "heading", "image", "link", "list", "table",
@@ -4832,6 +5068,8 @@ type ParsingGetResponseItemsPageStructuredResultPageItemUnion struct {
 	// This field is from variant [TableItem].
 	Rows [][]*TableItemRowUnion `json:"rows"`
 	// This field is from variant [TableItem].
+	CellStyles []TableItemCellStyle `json:"cell_styles"`
+	// This field is from variant [TableItem].
 	MergedFromPages []int64 `json:"merged_from_pages"`
 	// This field is from variant [TableItem].
 	MergedIntoPage int64 `json:"merged_into_page"`
@@ -4841,6 +5079,7 @@ type ParsingGetResponseItemsPageStructuredResultPageItemUnion struct {
 		Md              respjson.Field
 		Value           respjson.Field
 		Bbox            respjson.Field
+		Description     respjson.Field
 		Language        respjson.Field
 		Type            respjson.Field
 		Items           respjson.Field
@@ -4852,6 +5091,7 @@ type ParsingGetResponseItemsPageStructuredResultPageItemUnion struct {
 		Csv             respjson.Field
 		HTML            respjson.Field
 		Rows            respjson.Field
+		CellStyles      respjson.Field
 		MergedFromPages respjson.Field
 		MergedIntoPage  respjson.Field
 		ParseConcerns   respjson.Field
@@ -5583,6 +5823,8 @@ type ParsingGetCompletionResponseJob struct {
 	Status string `json:"status" api:"required"`
 	// Creation datetime
 	CreatedAt time.Time `json:"created_at" api:"nullable" format:"date-time"`
+	// Machine-readable failure reason when status is FAILED; null if it has no code
+	ErrorCode string `json:"error_code" api:"nullable"`
 	// Error details when status is FAILED
 	ErrorMessage string `json:"error_message" api:"nullable"`
 	// Optional display name for this parse job
@@ -5601,6 +5843,7 @@ type ParsingGetCompletionResponseJob struct {
 		ProjectID    respjson.Field
 		Status       respjson.Field
 		CreatedAt    respjson.Field
+		ErrorCode    respjson.Field
 		ErrorMessage respjson.Field
 		Name         respjson.Field
 		Tier         respjson.Field
@@ -5987,9 +6230,10 @@ func (r *ParsingGetCompletionResponseItemsPageStructuredResultPage) UnmarshalJSO
 //
 // Use the methods beginning with 'As' to cast the union to one of its variants.
 type ParsingGetCompletionResponseItemsPageStructuredResultPageItemUnion struct {
-	Md    string `json:"md"`
-	Value string `json:"value"`
-	Bbox  []BBox `json:"bbox"`
+	Md          string `json:"md"`
+	Value       string `json:"value"`
+	Bbox        []BBox `json:"bbox"`
+	Description string `json:"description"`
 	// This field is from variant [CodeItem].
 	Language string `json:"language"`
 	// Any of "code", "footer", "header", "heading", "image", "link", "list", "table",
@@ -6014,6 +6258,8 @@ type ParsingGetCompletionResponseItemsPageStructuredResultPageItemUnion struct {
 	// This field is from variant [TableItem].
 	Rows [][]*TableItemRowUnion `json:"rows"`
 	// This field is from variant [TableItem].
+	CellStyles []TableItemCellStyle `json:"cell_styles"`
+	// This field is from variant [TableItem].
 	MergedFromPages []int64 `json:"merged_from_pages"`
 	// This field is from variant [TableItem].
 	MergedIntoPage int64 `json:"merged_into_page"`
@@ -6023,6 +6269,7 @@ type ParsingGetCompletionResponseItemsPageStructuredResultPageItemUnion struct {
 		Md              respjson.Field
 		Value           respjson.Field
 		Bbox            respjson.Field
+		Description     respjson.Field
 		Language        respjson.Field
 		Type            respjson.Field
 		Items           respjson.Field
@@ -6034,6 +6281,7 @@ type ParsingGetCompletionResponseItemsPageStructuredResultPageItemUnion struct {
 		Csv             respjson.Field
 		HTML            respjson.Field
 		Rows            respjson.Field
+		CellStyles      respjson.Field
 		MergedFromPages respjson.Field
 		MergedIntoPage  respjson.Field
 		ParseConcerns   respjson.Field
@@ -6722,41 +6970,41 @@ func (r *ParsingGetCompletionResponseTextPage) UnmarshalJSON(data []byte) error 
 type ParsingListVersionsResponse struct {
 	// Versions for the agentic tier
 	//
-	// Any of "2026-12-01", "2026-11-30", "2026-11-22", "2026-11-09", "2026-11-05",
-	// "2026-10-30", "2026-10-16", "2026-10-15", "2026-09-29", "2026-09-28",
-	// "2026-09-24", "2026-09-13", "2026-09-09", "2026-09-07", "2026-08-19",
-	// "2026-07-24", "2026-07-23", "2026-07-15", "2026-06-18", "2026-06-11",
-	// "2026-06-04", "2026-06-01", "2026-05-26", "2026-05-21", "2026-05-20",
-	// "2026-05-19", "2026-05-13", "2026-05-11", "2026-05-06", "2026-05-04",
-	// "2026-04-27", "2026-04-22", "2026-04-09", "2026-04-06", "2026-04-02",
-	// "2026-03-31", "2026-03-30", "2026-03-27", "2026-03-25", "2026-03-23",
-	// "2026-03-22", "2026-03-20", "2026-03-11", "2026-03-10", "2026-03-09",
-	// "2026-03-03", "2026-03-02", "2026-02-26", "2026-02-24", "2026-01-30",
-	// "2026-01-22", "2026-01-21", "2026-01-16", "2026-01-08", "2025-12-31",
-	// "2025-12-18", "2025-12-11".
+	// Any of "2026-12-07", "2026-12-01", "2026-11-30", "2026-11-22", "2026-11-09",
+	// "2026-11-05", "2026-10-30", "2026-10-16", "2026-10-15", "2026-09-29",
+	// "2026-09-28", "2026-09-24", "2026-09-13", "2026-09-09", "2026-09-07",
+	// "2026-08-19", "2026-07-24", "2026-07-23", "2026-07-15", "2026-06-18",
+	// "2026-06-11", "2026-06-04", "2026-06-01", "2026-05-26", "2026-05-21",
+	// "2026-05-20", "2026-05-19", "2026-05-13", "2026-05-11", "2026-05-06",
+	// "2026-05-04", "2026-04-27", "2026-04-22", "2026-04-09", "2026-04-06",
+	// "2026-04-02", "2026-03-31", "2026-03-30", "2026-03-27", "2026-03-25",
+	// "2026-03-23", "2026-03-22", "2026-03-20", "2026-03-11", "2026-03-10",
+	// "2026-03-09", "2026-03-03", "2026-03-02", "2026-02-26", "2026-02-24",
+	// "2026-01-30", "2026-01-22", "2026-01-21", "2026-01-16", "2026-01-08",
+	// "2025-12-31", "2025-12-18", "2025-12-11".
 	Agentic []string `json:"agentic" api:"required"`
 	// Versions for the agentic_plus tier
 	//
-	// Any of "2026-11-30", "2026-11-27", "2026-11-26", "2026-11-19", "2026-11-18",
-	// "2026-11-17", "2026-11-16", "2026-11-11", "2026-11-10", "2026-11-07",
-	// "2026-11-02", "2026-10-28", "2026-10-26", "2026-10-20", "2026-09-28",
-	// "2026-09-24", "2026-09-11", "2026-08-19", "2026-07-08", "2026-06-18",
-	// "2026-06-11", "2026-06-04", "2026-06-01", "2026-05-26", "2026-05-21",
-	// "2026-05-20", "2026-05-19", "2026-05-11", "2026-05-06", "2026-05-04",
-	// "2026-05-01", "2026-04-27", "2026-04-19", "2026-04-14", "2026-04-09",
-	// "2026-04-02", "2026-03-31", "2026-03-26", "2026-03-25", "2026-03-22",
-	// "2026-03-20", "2026-03-17", "2026-03-12", "2026-03-10", "2026-03-09",
-	// "2026-03-02", "2026-02-26", "2026-02-24", "2026-01-30", "2026-01-29",
-	// "2026-01-24", "2026-01-22", "2026-01-21", "2026-01-16", "2025-12-31",
-	// "2025-12-18", "2025-12-11".
+	// Any of "2026-12-12", "2026-12-11", "2026-11-30", "2026-11-27", "2026-11-26",
+	// "2026-11-19", "2026-11-18", "2026-11-17", "2026-11-16", "2026-11-11",
+	// "2026-11-10", "2026-11-07", "2026-11-02", "2026-10-28", "2026-10-26",
+	// "2026-10-20", "2026-09-28", "2026-09-24", "2026-09-11", "2026-08-19",
+	// "2026-07-08", "2026-06-18", "2026-06-11", "2026-06-04", "2026-06-01",
+	// "2026-05-26", "2026-05-21", "2026-05-20", "2026-05-19", "2026-05-11",
+	// "2026-05-06", "2026-05-04", "2026-05-01", "2026-04-27", "2026-04-19",
+	// "2026-04-14", "2026-04-09", "2026-04-02", "2026-03-31", "2026-03-26",
+	// "2026-03-25", "2026-03-22", "2026-03-20", "2026-03-17", "2026-03-12",
+	// "2026-03-10", "2026-03-09", "2026-03-02", "2026-02-26", "2026-02-24",
+	// "2026-01-30", "2026-01-29", "2026-01-24", "2026-01-22", "2026-01-21",
+	// "2026-01-16", "2025-12-31", "2025-12-18", "2025-12-11".
 	AgenticPlus []string `json:"agentic_plus" api:"required"`
 	// Versions for the cost_effective tier
 	//
-	// Any of "2026-12-01", "2026-11-30", "2026-11-24", "2026-11-22", "2026-11-09",
-	// "2026-11-05", "2026-10-30", "2026-09-28", "2026-08-19", "2026-08-11",
-	// "2026-08-08", "2026-07-23", "2026-06-26", "2026-06-18", "2026-06-17",
-	// "2026-06-11", "2026-06-08", "2026-06-05", "2026-05-28", "2026-04-09",
-	// "2026-03-31", "2026-03-27", "2026-03-25".
+	// Any of "2026-12-07", "2026-12-01", "2026-11-30", "2026-11-24", "2026-11-22",
+	// "2026-11-09", "2026-11-05", "2026-10-30", "2026-09-28", "2026-08-19",
+	// "2026-08-11", "2026-08-08", "2026-07-23", "2026-06-26", "2026-06-18",
+	// "2026-06-17", "2026-06-11", "2026-06-08", "2026-06-05", "2026-05-28",
+	// "2026-04-09", "2026-03-31", "2026-03-27", "2026-03-25".
 	CostEffective []string `json:"cost_effective" api:"required"`
 	// Versions for the fast tier
 	//
@@ -6820,9 +7068,9 @@ type ParsingNewParams struct {
 	// Current `latest` by tier:
 	//
 	// - `fast`: `2026-11-30`
-	// - `cost_effective`: `2026-12-01`
-	// - `agentic`: `2026-12-01`
-	// - `agentic_plus`: `2026-11-30`
+	// - `cost_effective`: `2026-12-07`
+	// - `agentic`: `2026-12-07`
+	// - `agentic_plus`: `2026-12-12`
 	//
 	// Full list: `GET /api/v2/parse/versions`.
 	Version        ParsingNewParamsVersion `json:"version,omitzero" api:"required"`
@@ -6916,16 +7164,17 @@ const (
 // Current `latest` by tier:
 //
 // - `fast`: `2026-11-30`
-// - `cost_effective`: `2026-12-01`
-// - `agentic`: `2026-12-01`
-// - `agentic_plus`: `2026-11-30`
+// - `cost_effective`: `2026-12-07`
+// - `agentic`: `2026-12-07`
+// - `agentic_plus`: `2026-12-12`
 //
 // Full list: `GET /api/v2/parse/versions`.
 type ParsingNewParamsVersion string
 
 const (
 	ParsingNewParamsVersionLatest     ParsingNewParamsVersion = "latest"
-	ParsingNewParamsVersion2026_12_01 ParsingNewParamsVersion = "2026-12-01"
+	ParsingNewParamsVersion2026_12_12 ParsingNewParamsVersion = "2026-12-12"
+	ParsingNewParamsVersion2026_12_07 ParsingNewParamsVersion = "2026-12-07"
 	ParsingNewParamsVersion2026_11_30 ParsingNewParamsVersion = "2026-11-30"
 )
 
@@ -7065,6 +7314,12 @@ type ParsingNewParamsInputOptionsSpreadsheet struct {
 	// Detect and extract multiple tables within a single sheet. Useful when
 	// spreadsheets contain several data regions separated by blank rows/columns
 	DetectSubTablesInSheets param.Opt[bool] `json:"detect_sub_tables_in_sheets,omitzero"`
+	// Keep cell styling from .xlsx, .xlsm and .xls sheets. Bold, italic, strikethrough
+	// and underline are marked in table cells: &lt;b&gt;, &lt;i&gt;, &lt;s&gt;,
+	// &lt;u&gt; in HTML tables, which also carry text and background colors as the
+	// cell's style, and \*_, _, ~~, &lt;u&gt; in Markdown tables. Every styled cell is
+	// also listed on table items as cell_styles
+	ExtractCellStyles param.Opt[bool] `json:"extract_cell_styles,omitzero"`
 	// Compute formula results instead of extracting formula text. Use when you need
 	// calculated values rather than formula definitions
 	ForceFormulaComputationInSheets param.Opt[bool] `json:"force_formula_computation_in_sheets,omitzero"`
@@ -7550,9 +7805,9 @@ type ParsingNewParamsProcessingOptionsAutoModeConfigurationParsingConf struct {
 	// Current `latest` by tier:
 	//
 	// - `fast`: `2026-11-30`
-	// - `cost_effective`: `2026-12-01`
-	// - `agentic`: `2026-12-01`
-	// - `agentic_plus`: `2026-11-30`
+	// - `cost_effective`: `2026-12-07`
+	// - `agentic`: `2026-12-07`
+	// - `agentic_plus`: `2026-12-12`
 	//
 	// Full list: `GET /api/v2/parse/versions`.
 	Version string `json:"version,omitzero"`

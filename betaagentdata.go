@@ -281,8 +281,8 @@ type BetaAgentDataAggregateParams struct {
 	First param.Opt[bool] `json:"first,omitzero"`
 	// The offset to start from. If not provided, the first page is returned
 	Offset param.Opt[int64] `json:"offset,omitzero"`
-	// A comma-separated list of fields to order by, sorted in ascending order. Use
-	// 'field_name desc' to specify descending order.
+	// Comma-separated group_by fields to sort groups by; append ' desc' for
+	// descending.
 	OrderBy param.Opt[string] `json:"order_by,omitzero"`
 	// The maximum number of items to return. The service may return fewer than this
 	// value. If unspecified, a default page size will be used. The maximum value is
