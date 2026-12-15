@@ -125,7 +125,8 @@ type ExtractAgentConfig struct {
 	//
 	// Any of "BALANCED", "FAST", "MULTIMODAL", "PREMIUM".
 	ExtractionMode string `json:"extraction_mode"`
-	// The extraction target specified.
+	// Deprecated. Define repeating items as an array in data_schema instead of using
+	// PER_PAGE or PER_TABLE_ROW.
 	//
 	// Any of "PER_DOC", "PER_PAGE", "PER_TABLE_ROW".
 	ExtractionTarget string `json:"extraction_target"`

@@ -1027,10 +1027,8 @@ type ExtractV2ParametersResp struct {
 	//
 	// Any of "max".
 	Effort ExtractV2ParametersEffort `json:"effort" api:"nullable"`
-	// Deprecated. Applies only to Agentic and Cost Effective versions 2.0 or earlier.
-	// Granularity of extraction: per_doc returns one object per document, per_page
-	// returns one object per page, per_table_row returns one object per table row.
-	// Agentic Plus supports per_doc only.
+	// Deprecated. Define repeating items as an array in data_schema instead of using
+	// per_page or per_table_row.
 	//
 	// Any of "per_doc", "per_page", "per_table_row".
 	ExtractionTarget ExtractV2ParametersExtractionTarget `json:"extraction_target"`
@@ -1177,10 +1175,8 @@ const (
 	ExtractV2ParametersEffortMax ExtractV2ParametersEffort = "max"
 )
 
-// Deprecated. Applies only to Agentic and Cost Effective versions 2.0 or earlier.
-// Granularity of extraction: per_doc returns one object per document, per_page
-// returns one object per page, per_table_row returns one object per table row.
-// Agentic Plus supports per_doc only.
+// Deprecated. Define repeating items as an array in data_schema instead of using
+// per_page or per_table_row.
 type ExtractV2ParametersExtractionTarget string
 
 const (
@@ -1265,10 +1261,8 @@ type ExtractV2Parameters struct {
 	// target_pages for spreadsheets; omit to extract every sheet. Names are matched
 	// exactly (case-sensitive) — pass them as a list, e.g. ["Sheet 1", "My Sheet"].
 	SheetNames []string `json:"sheet_names,omitzero"`
-	// Deprecated. Applies only to Agentic and Cost Effective versions 2.0 or earlier.
-	// Granularity of extraction: per_doc returns one object per document, per_page
-	// returns one object per page, per_table_row returns one object per table row.
-	// Agentic Plus supports per_doc only.
+	// Deprecated. Define repeating items as an array in data_schema instead of using
+	// per_page or per_table_row.
 	//
 	// Any of "per_doc", "per_page", "per_table_row".
 	ExtractionTarget ExtractV2ParametersExtractionTarget `json:"extraction_target,omitzero"`

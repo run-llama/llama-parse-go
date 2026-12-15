@@ -210,10 +210,8 @@ type ExtractConfiguration struct {
 	//
 	// Any of "max".
 	Effort ExtractConfigurationEffort `json:"effort" api:"nullable"`
-	// Deprecated. Applies only to Agentic and Cost Effective versions 2.0 or earlier.
-	// Granularity of extraction: per_doc returns one object per document, per_page
-	// returns one object per page, per_table_row returns one object per table row.
-	// Agentic Plus supports per_doc only.
+	// Deprecated. Define repeating items as an array in data_schema instead of using
+	// per_page or per_table_row.
 	//
 	// Any of "per_doc", "per_page", "per_table_row".
 	ExtractionTarget ExtractConfigurationExtractionTarget `json:"extraction_target"`
@@ -359,10 +357,8 @@ const (
 	ExtractConfigurationEffortMax ExtractConfigurationEffort = "max"
 )
 
-// Deprecated. Applies only to Agentic and Cost Effective versions 2.0 or earlier.
-// Granularity of extraction: per_doc returns one object per document, per_page
-// returns one object per page, per_table_row returns one object per table row.
-// Agentic Plus supports per_doc only.
+// Deprecated. Define repeating items as an array in data_schema instead of using
+// per_page or per_table_row.
 type ExtractConfigurationExtractionTarget string
 
 const (
@@ -447,10 +443,8 @@ type ExtractConfigurationParam struct {
 	// target_pages for spreadsheets; omit to extract every sheet. Names are matched
 	// exactly (case-sensitive) — pass them as a list, e.g. ["Sheet 1", "My Sheet"].
 	SheetNames []string `json:"sheet_names,omitzero"`
-	// Deprecated. Applies only to Agentic and Cost Effective versions 2.0 or earlier.
-	// Granularity of extraction: per_doc returns one object per document, per_page
-	// returns one object per page, per_table_row returns one object per table row.
-	// Agentic Plus supports per_doc only.
+	// Deprecated. Define repeating items as an array in data_schema instead of using
+	// per_page or per_table_row.
 	//
 	// Any of "per_doc", "per_page", "per_table_row".
 	ExtractionTarget ExtractConfigurationExtractionTarget `json:"extraction_target,omitzero"`
@@ -566,8 +560,8 @@ type ExtractV2Job struct {
 	ErrorMessage string `json:"error_message" api:"nullable"`
 	// Extraction metadata.
 	ExtractMetadata ExtractJobMetadata `json:"extract_metadata" api:"nullable"`
-	// Extracted data conforming to the data_schema. Returns a single object for
-	// per_doc, or an array for per_page / per_table_row.
+	// Extracted data conforming to the data_schema. Returns a single object by
+	// default, or an array for deprecated per_page / per_table_row targets.
 	ExtractResult ExtractV2JobExtractResultUnion `json:"extract_result" api:"nullable"`
 	// Job-level metadata.
 	Metadata ExtractV2JobMetadata `json:"metadata" api:"nullable"`
@@ -1084,9 +1078,9 @@ type ExtractedFieldMetadata struct {
 	// FieldMetadataEntry objects, indexed by array position. Nested objects contain
 	// sub-field entries recursively.
 	DocumentMetadata map[string]*ExtractedFieldMetadataDocumentMetadataUnion `json:"document_metadata" api:"nullable"`
-	// Per-page metadata when extraction_target is per_page
+	// Deprecated. Per-page metadata when extraction_target is per_page.
 	PageMetadata []map[string]*ExtractedFieldMetadataPageMetadataUnion `json:"page_metadata" api:"nullable"`
-	// Per-row metadata when extraction_target is per_table_row
+	// Deprecated. Per-row metadata when extraction_target is per_table_row.
 	RowMetadata []map[string]*ExtractedFieldMetadataRowMetadataUnion `json:"row_metadata" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
