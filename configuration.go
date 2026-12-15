@@ -331,6 +331,8 @@ type ConfigurationCreateParametersUnion struct {
 	// This field is from variant [ExtractV2ParametersResp].
 	ExtractionTarget ExtractV2ParametersExtractionTarget `json:"extraction_target"`
 	// This field is from variant [ExtractV2ParametersResp].
+	MaxCreditsPerPage int64 `json:"max_credits_per_page"`
+	// This field is from variant [ExtractV2ParametersResp].
 	MaxPages      int64    `json:"max_pages"`
 	ParseConfigID string   `json:"parse_config_id"`
 	ParseTier     string   `json:"parse_tier"`
@@ -394,6 +396,7 @@ type ConfigurationCreateParametersUnion struct {
 		DisableCache               respjson.Field
 		Effort                     respjson.Field
 		ExtractionTarget           respjson.Field
+		MaxCreditsPerPage          respjson.Field
 		MaxPages                   respjson.Field
 		ParseConfigID              respjson.Field
 		ParseTier                  respjson.Field
@@ -755,6 +758,8 @@ type ConfigurationResponseParametersUnion struct {
 	// This field is from variant [ExtractV2ParametersResp].
 	ExtractionTarget ExtractV2ParametersExtractionTarget `json:"extraction_target"`
 	// This field is from variant [ExtractV2ParametersResp].
+	MaxCreditsPerPage int64 `json:"max_credits_per_page"`
+	// This field is from variant [ExtractV2ParametersResp].
 	MaxPages      int64    `json:"max_pages"`
 	ParseConfigID string   `json:"parse_config_id"`
 	ParseTier     string   `json:"parse_tier"`
@@ -818,6 +823,7 @@ type ConfigurationResponseParametersUnion struct {
 		DisableCache               respjson.Field
 		Effort                     respjson.Field
 		ExtractionTarget           respjson.Field
+		MaxCreditsPerPage          respjson.Field
 		MaxPages                   respjson.Field
 		ParseConfigID              respjson.Field
 		ParseTier                  respjson.Field
@@ -1032,6 +1038,9 @@ type ExtractV2ParametersResp struct {
 	//
 	// Any of "per_doc", "per_page", "per_table_row".
 	ExtractionTarget ExtractV2ParametersExtractionTarget `json:"extraction_target"`
+	// The most Extract credits a Max effort job may bill per page, page price
+	// included. Requires effort 'max' on agentic_plus.
+	MaxCreditsPerPage int64 `json:"max_credits_per_page" api:"nullable"`
 	// Maximum number of pages to process. Omit for no limit.
 	MaxPages int64 `json:"max_pages" api:"nullable"`
 	// Saved parse configuration ID to control how the document is parsed before
@@ -1076,6 +1085,7 @@ type ExtractV2ParametersResp struct {
 		DisableCache      respjson.Field
 		Effort            respjson.Field
 		ExtractionTarget  respjson.Field
+		MaxCreditsPerPage respjson.Field
 		MaxPages          respjson.Field
 		ParseConfigID     respjson.Field
 		ParseTier         respjson.Field
@@ -1215,6 +1225,9 @@ type ExtractV2Parameters struct {
 	// JSON Schema defining the fields to extract. Validate with the /schema/validate
 	// endpoint first.
 	DataSchema map[string]*ExtractV2ParametersDataSchemaUnion `json:"data_schema,omitzero" api:"required"`
+	// The most Extract credits a Max effort job may bill per page, page price
+	// included. Requires effort 'max' on agentic_plus.
+	MaxCreditsPerPage param.Opt[int64] `json:"max_credits_per_page,omitzero"`
 	// Maximum number of pages to process. Omit for no limit.
 	MaxPages param.Opt[int64] `json:"max_pages,omitzero"`
 	// Saved parse configuration ID to control how the document is parsed before
