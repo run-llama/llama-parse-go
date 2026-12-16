@@ -99,6 +99,9 @@ func (r *ConfigurationService) ListAutoPaging(ctx context.Context, query Configu
 }
 
 // Delete a product configuration.
+//
+// Returns 409 and deletes nothing while the configuration is in use; the response
+// lists what uses it.
 func (r *ConfigurationService) Delete(ctx context.Context, configID string, body ConfigurationDeleteParams, opts ...option.RequestOption) (err error) {
 	opts = slices.Concat(r.options, opts)
 	opts = append([]option.RequestOption{option.WithHeader("Accept", "*/*")}, opts...)
