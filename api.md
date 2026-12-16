@@ -294,6 +294,45 @@ Methods:
 - <code title="get /api/v2/projects">client.V2Projects.<a href="https://pkg.go.dev/github.com/run-llama/llama-parse-go#V2ProjectService.List">List</a>(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>, query <a href="https://pkg.go.dev/github.com/run-llama/llama-parse-go">llamacloud</a>.<a href="https://pkg.go.dev/github.com/run-llama/llama-parse-go#V2ProjectListParams">V2ProjectListParams</a>) (\*<a href="https://pkg.go.dev/github.com/run-llama/llama-parse-go/packages/pagination">pagination</a>.<a href="https://pkg.go.dev/github.com/run-llama/llama-parse-go/packages/pagination#PaginatedCursor">PaginatedCursor</a>[<a href="https://pkg.go.dev/github.com/run-llama/llama-parse-go">llamacloud</a>.<a href="https://pkg.go.dev/github.com/run-llama/llama-parse-go#V2ProjectListResponse">V2ProjectListResponse</a>], <a href="https://pkg.go.dev/builtin#error">error</a>)</code>
 - <code title="get /api/v2/projects/{project_id}">client.V2Projects.<a href="https://pkg.go.dev/github.com/run-llama/llama-parse-go#V2ProjectService.Get">Get</a>(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>, projectID <a href="https://pkg.go.dev/builtin#string">string</a>, query <a href="https://pkg.go.dev/github.com/run-llama/llama-parse-go">llamacloud</a>.<a href="https://pkg.go.dev/github.com/run-llama/llama-parse-go#V2ProjectGetParams">V2ProjectGetParams</a>) (\*<a href="https://pkg.go.dev/github.com/run-llama/llama-parse-go">llamacloud</a>.<a href="https://pkg.go.dev/github.com/run-llama/llama-parse-go#V2ProjectGetResponse">V2ProjectGetResponse</a>, <a href="https://pkg.go.dev/builtin#error">error</a>)</code>
 
+# Organizations
+
+## Users
+
+Response Types:
+
+- <a href="https://pkg.go.dev/github.com/run-llama/llama-parse-go">llamacloud</a>.<a href="https://pkg.go.dev/github.com/run-llama/llama-parse-go#MemberAccess">MemberAccess</a>
+
+Methods:
+
+- <code title="put /api/v2/organizations/{organization_id}/users/{user_id}/access">client.Organizations.Users.<a href="https://pkg.go.dev/github.com/run-llama/llama-parse-go#OrganizationUserService.SetAccess">SetAccess</a>(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>, userID <a href="https://pkg.go.dev/builtin#string">string</a>, params <a href="https://pkg.go.dev/github.com/run-llama/llama-parse-go">llamacloud</a>.<a href="https://pkg.go.dev/github.com/run-llama/llama-parse-go#OrganizationUserSetAccessParams">OrganizationUserSetAccessParams</a>) (\*<a href="https://pkg.go.dev/github.com/run-llama/llama-parse-go">llamacloud</a>.<a href="https://pkg.go.dev/github.com/run-llama/llama-parse-go#MemberAccess">MemberAccess</a>, <a href="https://pkg.go.dev/builtin#error">error</a>)</code>
+
+## Grants
+
+Response Types:
+
+- <a href="https://pkg.go.dev/github.com/run-llama/llama-parse-go">llamacloud</a>.<a href="https://pkg.go.dev/github.com/run-llama/llama-parse-go#Grant">Grant</a>
+- <a href="https://pkg.go.dev/github.com/run-llama/llama-parse-go">llamacloud</a>.<a href="https://pkg.go.dev/github.com/run-llama/llama-parse-go#InvitePrincipal">InvitePrincipal</a>
+- <a href="https://pkg.go.dev/github.com/run-llama/llama-parse-go">llamacloud</a>.<a href="https://pkg.go.dev/github.com/run-llama/llama-parse-go#OrganizationScope">OrganizationScope</a>
+- <a href="https://pkg.go.dev/github.com/run-llama/llama-parse-go">llamacloud</a>.<a href="https://pkg.go.dev/github.com/run-llama/llama-parse-go#ProjectScope">ProjectScope</a>
+- <a href="https://pkg.go.dev/github.com/run-llama/llama-parse-go">llamacloud</a>.<a href="https://pkg.go.dev/github.com/run-llama/llama-parse-go#UserPrincipal">UserPrincipal</a>
+
+Methods:
+
+- <code title="post /api/v2/organizations/{organization_id}/grants">client.Organizations.Grants.<a href="https://pkg.go.dev/github.com/run-llama/llama-parse-go#OrganizationGrantService.New">New</a>(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>, organizationID <a href="https://pkg.go.dev/builtin#string">string</a>, body <a href="https://pkg.go.dev/github.com/run-llama/llama-parse-go">llamacloud</a>.<a href="https://pkg.go.dev/github.com/run-llama/llama-parse-go#OrganizationGrantNewParams">OrganizationGrantNewParams</a>) (\*<a href="https://pkg.go.dev/github.com/run-llama/llama-parse-go">llamacloud</a>.<a href="https://pkg.go.dev/github.com/run-llama/llama-parse-go#Grant">Grant</a>, <a href="https://pkg.go.dev/builtin#error">error</a>)</code>
+- <code title="put /api/v2/organizations/{organization_id}/grants/{grant_id}">client.Organizations.Grants.<a href="https://pkg.go.dev/github.com/run-llama/llama-parse-go#OrganizationGrantService.Update">Update</a>(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>, grantID <a href="https://pkg.go.dev/builtin#string">string</a>, params <a href="https://pkg.go.dev/github.com/run-llama/llama-parse-go">llamacloud</a>.<a href="https://pkg.go.dev/github.com/run-llama/llama-parse-go#OrganizationGrantUpdateParams">OrganizationGrantUpdateParams</a>) (\*<a href="https://pkg.go.dev/github.com/run-llama/llama-parse-go">llamacloud</a>.<a href="https://pkg.go.dev/github.com/run-llama/llama-parse-go#Grant">Grant</a>, <a href="https://pkg.go.dev/builtin#error">error</a>)</code>
+- <code title="get /api/v2/organizations/{organization_id}/grants">client.Organizations.Grants.<a href="https://pkg.go.dev/github.com/run-llama/llama-parse-go#OrganizationGrantService.List">List</a>(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>, organizationID <a href="https://pkg.go.dev/builtin#string">string</a>, query <a href="https://pkg.go.dev/github.com/run-llama/llama-parse-go">llamacloud</a>.<a href="https://pkg.go.dev/github.com/run-llama/llama-parse-go#OrganizationGrantListParams">OrganizationGrantListParams</a>) (\*<a href="https://pkg.go.dev/github.com/run-llama/llama-parse-go/packages/pagination">pagination</a>.<a href="https://pkg.go.dev/github.com/run-llama/llama-parse-go/packages/pagination#PaginatedCursor">PaginatedCursor</a>[<a href="https://pkg.go.dev/github.com/run-llama/llama-parse-go">llamacloud</a>.<a href="https://pkg.go.dev/github.com/run-llama/llama-parse-go#Grant">Grant</a>], <a href="https://pkg.go.dev/builtin#error">error</a>)</code>
+- <code title="delete /api/v2/organizations/{organization_id}/grants/{grant_id}">client.Organizations.Grants.<a href="https://pkg.go.dev/github.com/run-llama/llama-parse-go#OrganizationGrantService.Delete">Delete</a>(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>, grantID <a href="https://pkg.go.dev/builtin#string">string</a>, body <a href="https://pkg.go.dev/github.com/run-llama/llama-parse-go">llamacloud</a>.<a href="https://pkg.go.dev/github.com/run-llama/llama-parse-go#OrganizationGrantDeleteParams">OrganizationGrantDeleteParams</a>) <a href="https://pkg.go.dev/builtin#error">error</a></code>
+
+# Roles
+
+Response Types:
+
+- <a href="https://pkg.go.dev/github.com/run-llama/llama-parse-go">llamacloud</a>.<a href="https://pkg.go.dev/github.com/run-llama/llama-parse-go#RoleDefinition">RoleDefinition</a>
+
+Methods:
+
+- <code title="get /api/v2/roles">client.Roles.<a href="https://pkg.go.dev/github.com/run-llama/llama-parse-go#RoleService.List">List</a>(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>) (\*[]<a href="https://pkg.go.dev/github.com/run-llama/llama-parse-go">llamacloud</a>.<a href="https://pkg.go.dev/github.com/run-llama/llama-parse-go#RoleDefinition">RoleDefinition</a>, <a href="https://pkg.go.dev/builtin#error">error</a>)</code>
+
 # DataSinks
 
 Response Types:
