@@ -7427,8 +7427,9 @@ type ParsingNewParamsOutputOptionsMarkdown struct {
 	AnnotateLinks param.Opt[bool] `json:"annotate_links,omitzero"`
 	// Extract Word-style revisions and comments into structured page output
 	AnnotateRevisions param.Opt[bool] `json:"annotate_revisions,omitzero"`
-	// Embed images directly in markdown as base64 data URIs instead of extracting them
-	// as separate files. Useful for self-contained markdown output
+	// Include Markdown image tags that reference the saved image files. The files are
+	// saved as `layout` images; get their download URLs with
+	// `expand=images_content_metadata`
 	InlineImages param.Opt[bool] `json:"inline_images,omitzero"`
 	// Table formatting options including markdown vs HTML format and merging behavior
 	Tables ParsingNewParamsOutputOptionsMarkdownTables `json:"tables,omitzero"`
@@ -7580,10 +7581,10 @@ func (r *ParsingNewParamsProcessingControlJobFailureConditions) UnmarshalJSON(da
 // Timeout settings for job execution. Increase for large or complex documents
 type ParsingNewParamsProcessingControlTimeouts struct {
 	// Base timeout for the job in seconds (max 7200 = 2 hours). This is the minimum
-	// time allowed regardless of document size
+	// time allowed regardless of document size. A value below 120 is treated as 120
 	BaseInSeconds param.Opt[int64] `json:"base_in_seconds,omitzero"`
 	// Additional timeout per page in seconds (max 300 = 5 minutes). Total timeout =
-	// base + (this value × page count)
+	// base + (this value × page count). Applies only when base_in_seconds is set
 	ExtraTimePerPageInSeconds param.Opt[int64] `json:"extra_time_per_page_in_seconds,omitzero"`
 	paramObj
 }

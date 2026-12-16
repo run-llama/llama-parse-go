@@ -1743,8 +1743,9 @@ type ParseV2ParametersOutputOptionsMarkdownResp struct {
 	AnnotateLinks bool `json:"annotate_links" api:"nullable"`
 	// Extract Word-style revisions and comments into structured page output
 	AnnotateRevisions bool `json:"annotate_revisions" api:"nullable"`
-	// Embed images directly in markdown as base64 data URIs instead of extracting them
-	// as separate files. Useful for self-contained markdown output
+	// Include Markdown image tags that reference the saved image files. The files are
+	// saved as `layout` images; get their download URLs with
+	// `expand=images_content_metadata`
 	InlineImages bool `json:"inline_images" api:"nullable"`
 	// Table formatting options including markdown vs HTML format and merging behavior
 	Tables ParseV2ParametersOutputOptionsMarkdownTablesResp `json:"tables"`
@@ -1935,10 +1936,10 @@ func (r *ParseV2ParametersProcessingControlJobFailureConditionsResp) UnmarshalJS
 // Timeout settings for job execution. Increase for large or complex documents
 type ParseV2ParametersProcessingControlTimeoutsResp struct {
 	// Base timeout for the job in seconds (max 7200 = 2 hours). This is the minimum
-	// time allowed regardless of document size
+	// time allowed regardless of document size. A value below 120 is treated as 120
 	BaseInSeconds int64 `json:"base_in_seconds" api:"nullable"`
 	// Additional timeout per page in seconds (max 300 = 5 minutes). Total timeout =
-	// base + (this value × page count)
+	// base + (this value × page count). Applies only when base_in_seconds is set
 	ExtraTimePerPageInSeconds int64 `json:"extra_time_per_page_in_seconds" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -3612,8 +3613,9 @@ type ParseV2ParametersOutputOptionsMarkdown struct {
 	AnnotateLinks param.Opt[bool] `json:"annotate_links,omitzero"`
 	// Extract Word-style revisions and comments into structured page output
 	AnnotateRevisions param.Opt[bool] `json:"annotate_revisions,omitzero"`
-	// Embed images directly in markdown as base64 data URIs instead of extracting them
-	// as separate files. Useful for self-contained markdown output
+	// Include Markdown image tags that reference the saved image files. The files are
+	// saved as `layout` images; get their download URLs with
+	// `expand=images_content_metadata`
 	InlineImages param.Opt[bool] `json:"inline_images,omitzero"`
 	// Table formatting options including markdown vs HTML format and merging behavior
 	Tables ParseV2ParametersOutputOptionsMarkdownTables `json:"tables,omitzero"`
@@ -3765,10 +3767,10 @@ func (r *ParseV2ParametersProcessingControlJobFailureConditions) UnmarshalJSON(d
 // Timeout settings for job execution. Increase for large or complex documents
 type ParseV2ParametersProcessingControlTimeouts struct {
 	// Base timeout for the job in seconds (max 7200 = 2 hours). This is the minimum
-	// time allowed regardless of document size
+	// time allowed regardless of document size. A value below 120 is treated as 120
 	BaseInSeconds param.Opt[int64] `json:"base_in_seconds,omitzero"`
 	// Additional timeout per page in seconds (max 300 = 5 minutes). Total timeout =
-	// base + (this value × page count)
+	// base + (this value × page count). Applies only when base_in_seconds is set
 	ExtraTimePerPageInSeconds param.Opt[int64] `json:"extra_time_per_page_in_seconds,omitzero"`
 	paramObj
 }
