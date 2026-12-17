@@ -390,11 +390,14 @@ type ClassifyResult struct {
 	Reasoning string `json:"reasoning" api:"required"`
 	// Matched rule type, or null if no rule matched
 	Type string `json:"type" api:"required"`
+	// True if the document was too long to read in full. Null if not recorded.
+	Truncated bool `json:"truncated" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Confidence  respjson.Field
 		Reasoning   respjson.Field
 		Type        respjson.Field
+		Truncated   respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
