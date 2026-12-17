@@ -449,6 +449,8 @@ type ClassifyNewResponse struct {
 	// `credits` stays null until both are recorded. A job run on a parse job you
 	// created bills only the classification: `parse_credits` is null.
 	Usage ClassifyNewResponseUsage `json:"usage" api:"nullable"`
+	// Advisory findings about the rules this job uses; empty when none.
+	Warnings []ClassifyNewResponseWarning `json:"warnings"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		ID                respjson.Field
@@ -466,6 +468,7 @@ type ClassifyNewResponse struct {
 		TransactionID     respjson.Field
 		UpdatedAt         respjson.Field
 		Usage             respjson.Field
+		Warnings          respjson.Field
 		ExtraFields       map[string]respjson.Field
 		raw               string
 	} `json:"-"`
@@ -526,6 +529,32 @@ func (r *ClassifyNewResponseUsage) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
+// Advisory finding about classify rules; the job still runs.
+type ClassifyNewResponseWarning struct {
+	// Rule that produced the warning.
+	//
+	// Any of "catch_all_rule", "near_duplicate_description", "near_duplicate_type".
+	Code string `json:"code" api:"required"`
+	// What is ambiguous and how to fix it.
+	Message string `json:"message" api:"required"`
+	// Types of the classify rules the warning concerns.
+	RuleTypes []string `json:"rule_types" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Code        respjson.Field
+		Message     respjson.Field
+		RuleTypes   respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ClassifyNewResponseWarning) RawJSON() string { return r.JSON.raw }
+func (r *ClassifyNewResponseWarning) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 // Response for a classify job.
 type ClassifyListResponse struct {
 	// Unique identifier
@@ -566,6 +595,8 @@ type ClassifyListResponse struct {
 	// `credits` stays null until both are recorded. A job run on a parse job you
 	// created bills only the classification: `parse_credits` is null.
 	Usage ClassifyListResponseUsage `json:"usage" api:"nullable"`
+	// Advisory findings about the rules this job uses; empty when none.
+	Warnings []ClassifyListResponseWarning `json:"warnings"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		ID                respjson.Field
@@ -583,6 +614,7 @@ type ClassifyListResponse struct {
 		TransactionID     respjson.Field
 		UpdatedAt         respjson.Field
 		Usage             respjson.Field
+		Warnings          respjson.Field
 		ExtraFields       map[string]respjson.Field
 		raw               string
 	} `json:"-"`
@@ -640,6 +672,32 @@ type ClassifyListResponseUsage struct {
 // Returns the unmodified JSON received from the API
 func (r ClassifyListResponseUsage) RawJSON() string { return r.JSON.raw }
 func (r *ClassifyListResponseUsage) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Advisory finding about classify rules; the job still runs.
+type ClassifyListResponseWarning struct {
+	// Rule that produced the warning.
+	//
+	// Any of "catch_all_rule", "near_duplicate_description", "near_duplicate_type".
+	Code string `json:"code" api:"required"`
+	// What is ambiguous and how to fix it.
+	Message string `json:"message" api:"required"`
+	// Types of the classify rules the warning concerns.
+	RuleTypes []string `json:"rule_types" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Code        respjson.Field
+		Message     respjson.Field
+		RuleTypes   respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ClassifyListResponseWarning) RawJSON() string { return r.JSON.raw }
+func (r *ClassifyListResponseWarning) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -704,6 +762,8 @@ type ClassifyCancelResponse struct {
 	// `credits` stays null until both are recorded. A job run on a parse job you
 	// created bills only the classification: `parse_credits` is null.
 	Usage ClassifyCancelResponseUsage `json:"usage" api:"nullable"`
+	// Advisory findings about the rules this job uses; empty when none.
+	Warnings []ClassifyCancelResponseWarning `json:"warnings"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		ID                respjson.Field
@@ -721,6 +781,7 @@ type ClassifyCancelResponse struct {
 		TransactionID     respjson.Field
 		UpdatedAt         respjson.Field
 		Usage             respjson.Field
+		Warnings          respjson.Field
 		ExtraFields       map[string]respjson.Field
 		raw               string
 	} `json:"-"`
@@ -781,6 +842,32 @@ func (r *ClassifyCancelResponseUsage) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
+// Advisory finding about classify rules; the job still runs.
+type ClassifyCancelResponseWarning struct {
+	// Rule that produced the warning.
+	//
+	// Any of "catch_all_rule", "near_duplicate_description", "near_duplicate_type".
+	Code string `json:"code" api:"required"`
+	// What is ambiguous and how to fix it.
+	Message string `json:"message" api:"required"`
+	// Types of the classify rules the warning concerns.
+	RuleTypes []string `json:"rule_types" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Code        respjson.Field
+		Message     respjson.Field
+		RuleTypes   respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ClassifyCancelResponseWarning) RawJSON() string { return r.JSON.raw }
+func (r *ClassifyCancelResponseWarning) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 // Response for a classify job.
 type ClassifyGetResponse struct {
 	// Unique identifier
@@ -821,6 +908,8 @@ type ClassifyGetResponse struct {
 	// `credits` stays null until both are recorded. A job run on a parse job you
 	// created bills only the classification: `parse_credits` is null.
 	Usage ClassifyGetResponseUsage `json:"usage" api:"nullable"`
+	// Advisory findings about the rules this job uses; empty when none.
+	Warnings []ClassifyGetResponseWarning `json:"warnings"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		ID                respjson.Field
@@ -838,6 +927,7 @@ type ClassifyGetResponse struct {
 		TransactionID     respjson.Field
 		UpdatedAt         respjson.Field
 		Usage             respjson.Field
+		Warnings          respjson.Field
 		ExtraFields       map[string]respjson.Field
 		raw               string
 	} `json:"-"`
@@ -898,6 +988,32 @@ func (r *ClassifyGetResponseUsage) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
+// Advisory finding about classify rules; the job still runs.
+type ClassifyGetResponseWarning struct {
+	// Rule that produced the warning.
+	//
+	// Any of "catch_all_rule", "near_duplicate_description", "near_duplicate_type".
+	Code string `json:"code" api:"required"`
+	// What is ambiguous and how to fix it.
+	Message string `json:"message" api:"required"`
+	// Types of the classify rules the warning concerns.
+	RuleTypes []string `json:"rule_types" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Code        respjson.Field
+		Message     respjson.Field
+		RuleTypes   respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ClassifyGetResponseWarning) RawJSON() string { return r.JSON.raw }
+func (r *ClassifyGetResponseWarning) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 // Response for a classify job.
 type ClassifyGetCompletionResponse struct {
 	// Unique identifier
@@ -938,6 +1054,8 @@ type ClassifyGetCompletionResponse struct {
 	// `credits` stays null until both are recorded. A job run on a parse job you
 	// created bills only the classification: `parse_credits` is null.
 	Usage ClassifyGetCompletionResponseUsage `json:"usage" api:"nullable"`
+	// Advisory findings about the rules this job uses; empty when none.
+	Warnings []ClassifyGetCompletionResponseWarning `json:"warnings"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		ID                respjson.Field
@@ -955,6 +1073,7 @@ type ClassifyGetCompletionResponse struct {
 		TransactionID     respjson.Field
 		UpdatedAt         respjson.Field
 		Usage             respjson.Field
+		Warnings          respjson.Field
 		ExtraFields       map[string]respjson.Field
 		raw               string
 	} `json:"-"`
@@ -1012,6 +1131,32 @@ type ClassifyGetCompletionResponseUsage struct {
 // Returns the unmodified JSON received from the API
 func (r ClassifyGetCompletionResponseUsage) RawJSON() string { return r.JSON.raw }
 func (r *ClassifyGetCompletionResponseUsage) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Advisory finding about classify rules; the job still runs.
+type ClassifyGetCompletionResponseWarning struct {
+	// Rule that produced the warning.
+	//
+	// Any of "catch_all_rule", "near_duplicate_description", "near_duplicate_type".
+	Code string `json:"code" api:"required"`
+	// What is ambiguous and how to fix it.
+	Message string `json:"message" api:"required"`
+	// Types of the classify rules the warning concerns.
+	RuleTypes []string `json:"rule_types" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Code        respjson.Field
+		Message     respjson.Field
+		RuleTypes   respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ClassifyGetCompletionResponseWarning) RawJSON() string { return r.JSON.raw }
+func (r *ClassifyGetCompletionResponseWarning) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
