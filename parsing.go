@@ -7427,6 +7427,11 @@ type ParsingNewParamsOutputOptionsMarkdown struct {
 	AnnotateLinks param.Opt[bool] `json:"annotate_links,omitzero"`
 	// Extract Word-style revisions and comments into structured page output
 	AnnotateRevisions param.Opt[bool] `json:"annotate_revisions,omitzero"`
+	// Show each chart as a Markdown image of its `layout` crop, with its description
+	// as alt text
+	ChartsAsImages param.Opt[bool] `json:"charts_as_images,omitzero"`
+	// Show transcribed diagrams as Markdown images with their descriptions as alt text
+	DiagramsAsImages param.Opt[bool] `json:"diagrams_as_images,omitzero"`
 	// Include Markdown image tags that reference the saved image files. The files are
 	// saved as `layout` images; get their download URLs with
 	// `expand=images_content_metadata`

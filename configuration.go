@@ -1746,6 +1746,11 @@ type ParseV2ParametersOutputOptionsMarkdownResp struct {
 	AnnotateLinks bool `json:"annotate_links" api:"nullable"`
 	// Extract Word-style revisions and comments into structured page output
 	AnnotateRevisions bool `json:"annotate_revisions" api:"nullable"`
+	// Show each chart as a Markdown image of its `layout` crop, with its description
+	// as alt text
+	ChartsAsImages bool `json:"charts_as_images" api:"nullable"`
+	// Show transcribed diagrams as Markdown images with their descriptions as alt text
+	DiagramsAsImages bool `json:"diagrams_as_images" api:"nullable"`
 	// Include Markdown image tags that reference the saved image files. The files are
 	// saved as `layout` images; get their download URLs with
 	// `expand=images_content_metadata`
@@ -1757,6 +1762,8 @@ type ParseV2ParametersOutputOptionsMarkdownResp struct {
 		AnnotateLineNumbers respjson.Field
 		AnnotateLinks       respjson.Field
 		AnnotateRevisions   respjson.Field
+		ChartsAsImages      respjson.Field
+		DiagramsAsImages    respjson.Field
 		InlineImages        respjson.Field
 		Tables              respjson.Field
 		ExtraFields         map[string]respjson.Field
@@ -3616,6 +3623,11 @@ type ParseV2ParametersOutputOptionsMarkdown struct {
 	AnnotateLinks param.Opt[bool] `json:"annotate_links,omitzero"`
 	// Extract Word-style revisions and comments into structured page output
 	AnnotateRevisions param.Opt[bool] `json:"annotate_revisions,omitzero"`
+	// Show each chart as a Markdown image of its `layout` crop, with its description
+	// as alt text
+	ChartsAsImages param.Opt[bool] `json:"charts_as_images,omitzero"`
+	// Show transcribed diagrams as Markdown images with their descriptions as alt text
+	DiagramsAsImages param.Opt[bool] `json:"diagrams_as_images,omitzero"`
 	// Include Markdown image tags that reference the saved image files. The files are
 	// saved as `layout` images; get their download URLs with
 	// `expand=images_content_metadata`

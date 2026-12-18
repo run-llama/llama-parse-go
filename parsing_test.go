@@ -78,6 +78,8 @@ func TestParsingNewWithOptionalParams(t *testing.T) {
 				AnnotateLineNumbers: llamacloud.Bool(true),
 				AnnotateLinks:       llamacloud.Bool(true),
 				AnnotateRevisions:   llamacloud.Bool(true),
+				ChartsAsImages:      llamacloud.Bool(true),
+				DiagramsAsImages:    llamacloud.Bool(true),
 				InlineImages:        llamacloud.Bool(true),
 				Tables: llamacloud.ParsingNewParamsOutputOptionsMarkdownTables{
 					CompactMarkdownTables:           llamacloud.Bool(true),
