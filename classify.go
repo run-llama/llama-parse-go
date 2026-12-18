@@ -44,7 +44,7 @@ func NewClassifyService(opts ...option.RequestOption) (r ClassifyService) {
 // Create a classify job.
 //
 // Classifies a document against a set of rules. Set `file_input` to a file ID
-// (`dfl-...`) or parse job ID (`pjb-...`), and provide either inline
+// (`dfl-...`) or a completed parse job ID (`pjb-...`), and provide either inline
 // `configuration` with rules or a `configuration_id` referencing a saved preset.
 //
 // Each rule has a `type` (the label to assign) and a `description` (natural
@@ -390,11 +390,14 @@ type ClassifyResult struct {
 	Reasoning string `json:"reasoning" api:"required"`
 	// Matched rule type, or null if no rule matched
 	Type string `json:"type" api:"required"`
+	// True if the document was too long to read in full. Null if not recorded.
+	Truncated bool `json:"truncated" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Confidence  respjson.Field
 		Reasoning   respjson.Field
 		Type        respjson.Field
+		Truncated   respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -442,10 +445,12 @@ type ClassifyNewResponse struct {
 	UpdatedAt time.Time `json:"updated_at" api:"nullable" format:"date-time"`
 	// Usage recorded against a classify job.
 	//
-	// Classify bills through the parse job it runs on a file input, so that parse
-	// job's credits are the whole total. A job run on a parse job you created bills
-	// nothing of its own: `parse_credits` is null and `credits` is 0.
+	// A job on a file input totals the classification and the parse job Classify ran;
+	// `credits` stays null until both are recorded. A job run on a parse job you
+	// created bills only the classification: `parse_credits` is null.
 	Usage ClassifyNewResponseUsage `json:"usage" api:"nullable"`
+	// Advisory findings about the rules this job uses; empty when none.
+	Warnings []ClassifyNewResponseWarning `json:"warnings"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		ID                respjson.Field
@@ -463,6 +468,7 @@ type ClassifyNewResponse struct {
 		TransactionID     respjson.Field
 		UpdatedAt         respjson.Field
 		Usage             respjson.Field
+		Warnings          respjson.Field
 		ExtraFields       map[string]respjson.Field
 		raw               string
 	} `json:"-"`
@@ -496,26 +502,56 @@ const (
 
 // Usage recorded against a classify job.
 //
-// Classify bills through the parse job it runs on a file input, so that parse
-// job's credits are the whole total. A job run on a parse job you created bills
-// nothing of its own: `parse_credits` is null and `credits` is 0.
+// A job on a file input totals the classification and the parse job Classify ran;
+// `credits` stays null until both are recorded. A job run on a parse job you
+// created bills only the classification: `parse_credits` is null.
 type ClassifyNewResponseUsage struct {
+	// Credits billed for the classification itself. 0 when not charged; null until
+	// recorded.
+	ClassifyCredits float64 `json:"classify_credits" api:"nullable"`
 	// Total credits billed against this job. Null until billing has recorded it.
 	Credits float64 `json:"credits" api:"nullable"`
 	// Credits billed against the parse job Classify ran on the input file
 	ParseCredits float64 `json:"parse_credits" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		Credits      respjson.Field
-		ParseCredits respjson.Field
-		ExtraFields  map[string]respjson.Field
-		raw          string
+		ClassifyCredits respjson.Field
+		Credits         respjson.Field
+		ParseCredits    respjson.Field
+		ExtraFields     map[string]respjson.Field
+		raw             string
 	} `json:"-"`
 }
 
 // Returns the unmodified JSON received from the API
 func (r ClassifyNewResponseUsage) RawJSON() string { return r.JSON.raw }
 func (r *ClassifyNewResponseUsage) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Advisory finding about classify rules; the job still runs.
+type ClassifyNewResponseWarning struct {
+	// Rule that produced the warning.
+	//
+	// Any of "catch_all_rule", "near_duplicate_description", "near_duplicate_type".
+	Code string `json:"code" api:"required"`
+	// What is ambiguous and how to fix it.
+	Message string `json:"message" api:"required"`
+	// Types of the classify rules the warning concerns.
+	RuleTypes []string `json:"rule_types" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Code        respjson.Field
+		Message     respjson.Field
+		RuleTypes   respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ClassifyNewResponseWarning) RawJSON() string { return r.JSON.raw }
+func (r *ClassifyNewResponseWarning) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -555,10 +591,12 @@ type ClassifyListResponse struct {
 	UpdatedAt time.Time `json:"updated_at" api:"nullable" format:"date-time"`
 	// Usage recorded against a classify job.
 	//
-	// Classify bills through the parse job it runs on a file input, so that parse
-	// job's credits are the whole total. A job run on a parse job you created bills
-	// nothing of its own: `parse_credits` is null and `credits` is 0.
+	// A job on a file input totals the classification and the parse job Classify ran;
+	// `credits` stays null until both are recorded. A job run on a parse job you
+	// created bills only the classification: `parse_credits` is null.
 	Usage ClassifyListResponseUsage `json:"usage" api:"nullable"`
+	// Advisory findings about the rules this job uses; empty when none.
+	Warnings []ClassifyListResponseWarning `json:"warnings"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		ID                respjson.Field
@@ -576,6 +614,7 @@ type ClassifyListResponse struct {
 		TransactionID     respjson.Field
 		UpdatedAt         respjson.Field
 		Usage             respjson.Field
+		Warnings          respjson.Field
 		ExtraFields       map[string]respjson.Field
 		raw               string
 	} `json:"-"`
@@ -609,26 +648,56 @@ const (
 
 // Usage recorded against a classify job.
 //
-// Classify bills through the parse job it runs on a file input, so that parse
-// job's credits are the whole total. A job run on a parse job you created bills
-// nothing of its own: `parse_credits` is null and `credits` is 0.
+// A job on a file input totals the classification and the parse job Classify ran;
+// `credits` stays null until both are recorded. A job run on a parse job you
+// created bills only the classification: `parse_credits` is null.
 type ClassifyListResponseUsage struct {
+	// Credits billed for the classification itself. 0 when not charged; null until
+	// recorded.
+	ClassifyCredits float64 `json:"classify_credits" api:"nullable"`
 	// Total credits billed against this job. Null until billing has recorded it.
 	Credits float64 `json:"credits" api:"nullable"`
 	// Credits billed against the parse job Classify ran on the input file
 	ParseCredits float64 `json:"parse_credits" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		Credits      respjson.Field
-		ParseCredits respjson.Field
-		ExtraFields  map[string]respjson.Field
-		raw          string
+		ClassifyCredits respjson.Field
+		Credits         respjson.Field
+		ParseCredits    respjson.Field
+		ExtraFields     map[string]respjson.Field
+		raw             string
 	} `json:"-"`
 }
 
 // Returns the unmodified JSON received from the API
 func (r ClassifyListResponseUsage) RawJSON() string { return r.JSON.raw }
 func (r *ClassifyListResponseUsage) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Advisory finding about classify rules; the job still runs.
+type ClassifyListResponseWarning struct {
+	// Rule that produced the warning.
+	//
+	// Any of "catch_all_rule", "near_duplicate_description", "near_duplicate_type".
+	Code string `json:"code" api:"required"`
+	// What is ambiguous and how to fix it.
+	Message string `json:"message" api:"required"`
+	// Types of the classify rules the warning concerns.
+	RuleTypes []string `json:"rule_types" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Code        respjson.Field
+		Message     respjson.Field
+		RuleTypes   respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ClassifyListResponseWarning) RawJSON() string { return r.JSON.raw }
+func (r *ClassifyListResponseWarning) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -689,10 +758,12 @@ type ClassifyCancelResponse struct {
 	UpdatedAt time.Time `json:"updated_at" api:"nullable" format:"date-time"`
 	// Usage recorded against a classify job.
 	//
-	// Classify bills through the parse job it runs on a file input, so that parse
-	// job's credits are the whole total. A job run on a parse job you created bills
-	// nothing of its own: `parse_credits` is null and `credits` is 0.
+	// A job on a file input totals the classification and the parse job Classify ran;
+	// `credits` stays null until both are recorded. A job run on a parse job you
+	// created bills only the classification: `parse_credits` is null.
 	Usage ClassifyCancelResponseUsage `json:"usage" api:"nullable"`
+	// Advisory findings about the rules this job uses; empty when none.
+	Warnings []ClassifyCancelResponseWarning `json:"warnings"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		ID                respjson.Field
@@ -710,6 +781,7 @@ type ClassifyCancelResponse struct {
 		TransactionID     respjson.Field
 		UpdatedAt         respjson.Field
 		Usage             respjson.Field
+		Warnings          respjson.Field
 		ExtraFields       map[string]respjson.Field
 		raw               string
 	} `json:"-"`
@@ -743,26 +815,56 @@ const (
 
 // Usage recorded against a classify job.
 //
-// Classify bills through the parse job it runs on a file input, so that parse
-// job's credits are the whole total. A job run on a parse job you created bills
-// nothing of its own: `parse_credits` is null and `credits` is 0.
+// A job on a file input totals the classification and the parse job Classify ran;
+// `credits` stays null until both are recorded. A job run on a parse job you
+// created bills only the classification: `parse_credits` is null.
 type ClassifyCancelResponseUsage struct {
+	// Credits billed for the classification itself. 0 when not charged; null until
+	// recorded.
+	ClassifyCredits float64 `json:"classify_credits" api:"nullable"`
 	// Total credits billed against this job. Null until billing has recorded it.
 	Credits float64 `json:"credits" api:"nullable"`
 	// Credits billed against the parse job Classify ran on the input file
 	ParseCredits float64 `json:"parse_credits" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		Credits      respjson.Field
-		ParseCredits respjson.Field
-		ExtraFields  map[string]respjson.Field
-		raw          string
+		ClassifyCredits respjson.Field
+		Credits         respjson.Field
+		ParseCredits    respjson.Field
+		ExtraFields     map[string]respjson.Field
+		raw             string
 	} `json:"-"`
 }
 
 // Returns the unmodified JSON received from the API
 func (r ClassifyCancelResponseUsage) RawJSON() string { return r.JSON.raw }
 func (r *ClassifyCancelResponseUsage) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Advisory finding about classify rules; the job still runs.
+type ClassifyCancelResponseWarning struct {
+	// Rule that produced the warning.
+	//
+	// Any of "catch_all_rule", "near_duplicate_description", "near_duplicate_type".
+	Code string `json:"code" api:"required"`
+	// What is ambiguous and how to fix it.
+	Message string `json:"message" api:"required"`
+	// Types of the classify rules the warning concerns.
+	RuleTypes []string `json:"rule_types" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Code        respjson.Field
+		Message     respjson.Field
+		RuleTypes   respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ClassifyCancelResponseWarning) RawJSON() string { return r.JSON.raw }
+func (r *ClassifyCancelResponseWarning) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -802,10 +904,12 @@ type ClassifyGetResponse struct {
 	UpdatedAt time.Time `json:"updated_at" api:"nullable" format:"date-time"`
 	// Usage recorded against a classify job.
 	//
-	// Classify bills through the parse job it runs on a file input, so that parse
-	// job's credits are the whole total. A job run on a parse job you created bills
-	// nothing of its own: `parse_credits` is null and `credits` is 0.
+	// A job on a file input totals the classification and the parse job Classify ran;
+	// `credits` stays null until both are recorded. A job run on a parse job you
+	// created bills only the classification: `parse_credits` is null.
 	Usage ClassifyGetResponseUsage `json:"usage" api:"nullable"`
+	// Advisory findings about the rules this job uses; empty when none.
+	Warnings []ClassifyGetResponseWarning `json:"warnings"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		ID                respjson.Field
@@ -823,6 +927,7 @@ type ClassifyGetResponse struct {
 		TransactionID     respjson.Field
 		UpdatedAt         respjson.Field
 		Usage             respjson.Field
+		Warnings          respjson.Field
 		ExtraFields       map[string]respjson.Field
 		raw               string
 	} `json:"-"`
@@ -856,26 +961,56 @@ const (
 
 // Usage recorded against a classify job.
 //
-// Classify bills through the parse job it runs on a file input, so that parse
-// job's credits are the whole total. A job run on a parse job you created bills
-// nothing of its own: `parse_credits` is null and `credits` is 0.
+// A job on a file input totals the classification and the parse job Classify ran;
+// `credits` stays null until both are recorded. A job run on a parse job you
+// created bills only the classification: `parse_credits` is null.
 type ClassifyGetResponseUsage struct {
+	// Credits billed for the classification itself. 0 when not charged; null until
+	// recorded.
+	ClassifyCredits float64 `json:"classify_credits" api:"nullable"`
 	// Total credits billed against this job. Null until billing has recorded it.
 	Credits float64 `json:"credits" api:"nullable"`
 	// Credits billed against the parse job Classify ran on the input file
 	ParseCredits float64 `json:"parse_credits" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		Credits      respjson.Field
-		ParseCredits respjson.Field
-		ExtraFields  map[string]respjson.Field
-		raw          string
+		ClassifyCredits respjson.Field
+		Credits         respjson.Field
+		ParseCredits    respjson.Field
+		ExtraFields     map[string]respjson.Field
+		raw             string
 	} `json:"-"`
 }
 
 // Returns the unmodified JSON received from the API
 func (r ClassifyGetResponseUsage) RawJSON() string { return r.JSON.raw }
 func (r *ClassifyGetResponseUsage) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Advisory finding about classify rules; the job still runs.
+type ClassifyGetResponseWarning struct {
+	// Rule that produced the warning.
+	//
+	// Any of "catch_all_rule", "near_duplicate_description", "near_duplicate_type".
+	Code string `json:"code" api:"required"`
+	// What is ambiguous and how to fix it.
+	Message string `json:"message" api:"required"`
+	// Types of the classify rules the warning concerns.
+	RuleTypes []string `json:"rule_types" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Code        respjson.Field
+		Message     respjson.Field
+		RuleTypes   respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ClassifyGetResponseWarning) RawJSON() string { return r.JSON.raw }
+func (r *ClassifyGetResponseWarning) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -915,10 +1050,12 @@ type ClassifyGetCompletionResponse struct {
 	UpdatedAt time.Time `json:"updated_at" api:"nullable" format:"date-time"`
 	// Usage recorded against a classify job.
 	//
-	// Classify bills through the parse job it runs on a file input, so that parse
-	// job's credits are the whole total. A job run on a parse job you created bills
-	// nothing of its own: `parse_credits` is null and `credits` is 0.
+	// A job on a file input totals the classification and the parse job Classify ran;
+	// `credits` stays null until both are recorded. A job run on a parse job you
+	// created bills only the classification: `parse_credits` is null.
 	Usage ClassifyGetCompletionResponseUsage `json:"usage" api:"nullable"`
+	// Advisory findings about the rules this job uses; empty when none.
+	Warnings []ClassifyGetCompletionResponseWarning `json:"warnings"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		ID                respjson.Field
@@ -936,6 +1073,7 @@ type ClassifyGetCompletionResponse struct {
 		TransactionID     respjson.Field
 		UpdatedAt         respjson.Field
 		Usage             respjson.Field
+		Warnings          respjson.Field
 		ExtraFields       map[string]respjson.Field
 		raw               string
 	} `json:"-"`
@@ -969,26 +1107,56 @@ const (
 
 // Usage recorded against a classify job.
 //
-// Classify bills through the parse job it runs on a file input, so that parse
-// job's credits are the whole total. A job run on a parse job you created bills
-// nothing of its own: `parse_credits` is null and `credits` is 0.
+// A job on a file input totals the classification and the parse job Classify ran;
+// `credits` stays null until both are recorded. A job run on a parse job you
+// created bills only the classification: `parse_credits` is null.
 type ClassifyGetCompletionResponseUsage struct {
+	// Credits billed for the classification itself. 0 when not charged; null until
+	// recorded.
+	ClassifyCredits float64 `json:"classify_credits" api:"nullable"`
 	// Total credits billed against this job. Null until billing has recorded it.
 	Credits float64 `json:"credits" api:"nullable"`
 	// Credits billed against the parse job Classify ran on the input file
 	ParseCredits float64 `json:"parse_credits" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		Credits      respjson.Field
-		ParseCredits respjson.Field
-		ExtraFields  map[string]respjson.Field
-		raw          string
+		ClassifyCredits respjson.Field
+		Credits         respjson.Field
+		ParseCredits    respjson.Field
+		ExtraFields     map[string]respjson.Field
+		raw             string
 	} `json:"-"`
 }
 
 // Returns the unmodified JSON received from the API
 func (r ClassifyGetCompletionResponseUsage) RawJSON() string { return r.JSON.raw }
 func (r *ClassifyGetCompletionResponseUsage) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Advisory finding about classify rules; the job still runs.
+type ClassifyGetCompletionResponseWarning struct {
+	// Rule that produced the warning.
+	//
+	// Any of "catch_all_rule", "near_duplicate_description", "near_duplicate_type".
+	Code string `json:"code" api:"required"`
+	// What is ambiguous and how to fix it.
+	Message string `json:"message" api:"required"`
+	// Types of the classify rules the warning concerns.
+	RuleTypes []string `json:"rule_types" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Code        respjson.Field
+		Message     respjson.Field
+		RuleTypes   respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ClassifyGetCompletionResponseWarning) RawJSON() string { return r.JSON.raw }
+func (r *ClassifyGetCompletionResponseWarning) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 

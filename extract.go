@@ -210,13 +210,14 @@ type ExtractConfiguration struct {
 	//
 	// Any of "max".
 	Effort ExtractConfigurationEffort `json:"effort" api:"nullable"`
-	// Deprecated. Applies only to Agentic and Cost Effective versions 2.0 or earlier.
-	// Granularity of extraction: per_doc returns one object per document, per_page
-	// returns one object per page, per_table_row returns one object per table row.
-	// Agentic Plus supports per_doc only.
+	// Deprecated. Define repeating items as an array in data_schema instead of using
+	// per_page or per_table_row.
 	//
 	// Any of "per_doc", "per_page", "per_table_row".
 	ExtractionTarget ExtractConfigurationExtractionTarget `json:"extraction_target"`
+	// The most Extract credits a Max effort job may bill per page, page price
+	// included. Requires effort 'max' on agentic_plus.
+	MaxCreditsPerPage int64 `json:"max_credits_per_page" api:"nullable"`
 	// Maximum number of pages to process. Omit for no limit.
 	MaxPages int64 `json:"max_pages" api:"nullable"`
 	// Saved parse configuration ID to control how the document is parsed before
@@ -243,7 +244,7 @@ type ExtractConfiguration struct {
 	// pages.
 	TargetPages string `json:"target_pages" api:"nullable"`
 	// Extract tier: cost_effective (5 credits/page), agentic (15 credits/page),
-	// agentic_plus (50 credits/page), or turbo (35 credits/page)
+	// agentic_plus (50 credits/page), or turbo (10 credits/page)
 	//
 	// Any of "agentic", "agentic_plus", "cost_effective", "turbo".
 	Tier ExtractConfigurationTier `json:"tier"`
@@ -260,6 +261,7 @@ type ExtractConfiguration struct {
 		DisableCache      respjson.Field
 		Effort            respjson.Field
 		ExtractionTarget  respjson.Field
+		MaxCreditsPerPage respjson.Field
 		MaxPages          respjson.Field
 		ParseConfigID     respjson.Field
 		ParseTier         respjson.Field
@@ -359,10 +361,8 @@ const (
 	ExtractConfigurationEffortMax ExtractConfigurationEffort = "max"
 )
 
-// Deprecated. Applies only to Agentic and Cost Effective versions 2.0 or earlier.
-// Granularity of extraction: per_doc returns one object per document, per_page
-// returns one object per page, per_table_row returns one object per table row.
-// Agentic Plus supports per_doc only.
+// Deprecated. Define repeating items as an array in data_schema instead of using
+// per_page or per_table_row.
 type ExtractConfigurationExtractionTarget string
 
 const (
@@ -384,7 +384,7 @@ const (
 )
 
 // Extract tier: cost_effective (5 credits/page), agentic (15 credits/page),
-// agentic_plus (50 credits/page), or turbo (35 credits/page)
+// agentic_plus (50 credits/page), or turbo (10 credits/page)
 type ExtractConfigurationTier string
 
 const (
@@ -401,6 +401,9 @@ type ExtractConfigurationParam struct {
 	// JSON Schema defining the fields to extract. Validate with the /schema/validate
 	// endpoint first.
 	DataSchema map[string]*ExtractConfigurationDataSchemaUnionParam `json:"data_schema,omitzero" api:"required"`
+	// The most Extract credits a Max effort job may bill per page, page price
+	// included. Requires effort 'max' on agentic_plus.
+	MaxCreditsPerPage param.Opt[int64] `json:"max_credits_per_page,omitzero"`
 	// Maximum number of pages to process. Omit for no limit.
 	MaxPages param.Opt[int64] `json:"max_pages,omitzero"`
 	// Saved parse configuration ID to control how the document is parsed before
@@ -447,15 +450,13 @@ type ExtractConfigurationParam struct {
 	// target_pages for spreadsheets; omit to extract every sheet. Names are matched
 	// exactly (case-sensitive) — pass them as a list, e.g. ["Sheet 1", "My Sheet"].
 	SheetNames []string `json:"sheet_names,omitzero"`
-	// Deprecated. Applies only to Agentic and Cost Effective versions 2.0 or earlier.
-	// Granularity of extraction: per_doc returns one object per document, per_page
-	// returns one object per page, per_table_row returns one object per table row.
-	// Agentic Plus supports per_doc only.
+	// Deprecated. Define repeating items as an array in data_schema instead of using
+	// per_page or per_table_row.
 	//
 	// Any of "per_doc", "per_page", "per_table_row".
 	ExtractionTarget ExtractConfigurationExtractionTarget `json:"extraction_target,omitzero"`
 	// Extract tier: cost_effective (5 credits/page), agentic (15 credits/page),
-	// agentic_plus (50 credits/page), or turbo (35 credits/page)
+	// agentic_plus (50 credits/page), or turbo (10 credits/page)
 	//
 	// Any of "agentic", "agentic_plus", "cost_effective", "turbo".
 	Tier ExtractConfigurationTier `json:"tier,omitzero"`
@@ -566,15 +567,15 @@ type ExtractV2Job struct {
 	ErrorMessage string `json:"error_message" api:"nullable"`
 	// Extraction metadata.
 	ExtractMetadata ExtractJobMetadata `json:"extract_metadata" api:"nullable"`
-	// Extracted data conforming to the data_schema. Returns a single object for
-	// per_doc, or an array for per_page / per_table_row.
+	// Extracted data conforming to the data_schema. Returns a single object by
+	// default, or an array for deprecated per_page / per_table_row targets.
 	ExtractResult ExtractV2JobExtractResultUnion `json:"extract_result" api:"nullable"`
 	// Job-level metadata.
 	Metadata ExtractV2JobMetadata `json:"metadata" api:"nullable"`
 	// Usage recorded against an extract job.
 	//
-	// A parse job can back several extract jobs, so each of them reports that same
-	// parse cost in its total.
+	// A parse reused from an earlier job is billed once, on that job, so a job that
+	// reuses it reports 0 parse credits.
 	Usage ExtractV2JobUsage `json:"usage" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -796,14 +797,15 @@ func (r *ExtractV2JobMetadata) UnmarshalJSON(data []byte) error {
 
 // Usage recorded against an extract job.
 //
-// A parse job can back several extract jobs, so each of them reports that same
-// parse cost in its total.
+// A parse reused from an earlier job is billed once, on that job, so a job that
+// reuses it reports 0 parse credits.
 type ExtractV2JobUsage struct {
 	// Total credits billed against this job. Null until billing has recorded it.
 	Credits float64 `json:"credits" api:"nullable"`
 	// Credits billed for the extraction itself
 	ExtractCredits float64 `json:"extract_credits" api:"nullable"`
-	// Credits billed against the parse job backing this extract job
+	// Credits billed for the parse this job ran; 0 when it reused an earlier job's
+	// parse
 	ParseCredits float64 `json:"parse_credits" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -1084,9 +1086,9 @@ type ExtractedFieldMetadata struct {
 	// FieldMetadataEntry objects, indexed by array position. Nested objects contain
 	// sub-field entries recursively.
 	DocumentMetadata map[string]*ExtractedFieldMetadataDocumentMetadataUnion `json:"document_metadata" api:"nullable"`
-	// Per-page metadata when extraction_target is per_page
+	// Deprecated. Per-page metadata when extraction_target is per_page.
 	PageMetadata []map[string]*ExtractedFieldMetadataPageMetadataUnion `json:"page_metadata" api:"nullable"`
-	// Per-row metadata when extraction_target is per_table_row
+	// Deprecated. Per-row metadata when extraction_target is per_table_row.
 	RowMetadata []map[string]*ExtractedFieldMetadataRowMetadataUnion `json:"row_metadata" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
