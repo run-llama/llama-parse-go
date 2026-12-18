@@ -574,8 +574,8 @@ type ExtractV2Job struct {
 	Metadata ExtractV2JobMetadata `json:"metadata" api:"nullable"`
 	// Usage recorded against an extract job.
 	//
-	// A parse job can back several extract jobs, so each of them reports that same
-	// parse cost in its total.
+	// A parse reused from an earlier job is billed once, on that job, so a job that
+	// reuses it reports 0 parse credits.
 	Usage ExtractV2JobUsage `json:"usage" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -797,14 +797,15 @@ func (r *ExtractV2JobMetadata) UnmarshalJSON(data []byte) error {
 
 // Usage recorded against an extract job.
 //
-// A parse job can back several extract jobs, so each of them reports that same
-// parse cost in its total.
+// A parse reused from an earlier job is billed once, on that job, so a job that
+// reuses it reports 0 parse credits.
 type ExtractV2JobUsage struct {
 	// Total credits billed against this job. Null until billing has recorded it.
 	Credits float64 `json:"credits" api:"nullable"`
 	// Credits billed for the extraction itself
 	ExtractCredits float64 `json:"extract_credits" api:"nullable"`
-	// Credits billed against the parse job backing this extract job
+	// Credits billed for the parse this job ran; 0 when it reused an earlier job's
+	// parse
 	ParseCredits float64 `json:"parse_credits" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
