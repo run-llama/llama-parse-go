@@ -7102,9 +7102,8 @@ type ParsingNewParams struct {
 	//
 	// Fast tier uses deterministic algorithms for text extraction without AI
 	// enhancement. It's the fastest and most cost-effective option, best suited for
-	// simple documents with standard layouts. Currently has no configurable options
-	// but reserved for future expansion.
-	FastOptions any `json:"fast_options,omitzero"`
+	// simple documents with standard layouts.
+	FastOptions ParsingNewParamsFastOptions `json:"fast_options,omitzero"`
 	// Arbitrary key/value tags to attach to this job. Returned when retrieving the
 	// job. Not searchable. Limits apply to the number of entries and the length of
 	// keys and values; oversized metadata is rejected.
@@ -7222,6 +7221,26 @@ func (r ParsingNewParamsCropBox) MarshalJSON() (data []byte, err error) {
 	return param.MarshalObject(r, (*shadow)(&r))
 }
 func (r *ParsingNewParamsCropBox) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Options for fast tier parsing (rule-based, no AI).
+//
+// Fast tier uses deterministic algorithms for text extraction without AI
+// enhancement. It's the fastest and most cost-effective option, best suited for
+// simple documents with standard layouts.
+type ParsingNewParamsFastOptions struct {
+	// Keep curly quotes, dashes and minus signs from the PDF text layer instead of
+	// ASCII forms.
+	PreserveTypographicPunctuation param.Opt[bool] `json:"preserve_typographic_punctuation,omitzero"`
+	paramObj
+}
+
+func (r ParsingNewParamsFastOptions) MarshalJSON() (data []byte, err error) {
+	type shadow ParsingNewParamsFastOptions
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ParsingNewParamsFastOptions) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 

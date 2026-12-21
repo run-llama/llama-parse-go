@@ -354,7 +354,7 @@ type ConfigurationCreateParametersUnion struct {
 	// This field is from variant [ParseV2ParametersResp].
 	CropBox ParseV2ParametersCropBoxResp `json:"crop_box"`
 	// This field is from variant [ParseV2ParametersResp].
-	FastOptions any `json:"fast_options"`
+	FastOptions ParseV2ParametersFastOptionsResp `json:"fast_options"`
 	// This field is from variant [ParseV2ParametersResp].
 	InputOptions ParseV2ParametersInputOptionsResp `json:"input_options"`
 	// This field is from variant [ParseV2ParametersResp].
@@ -781,7 +781,7 @@ type ConfigurationResponseParametersUnion struct {
 	// This field is from variant [ParseV2ParametersResp].
 	CropBox ParseV2ParametersCropBoxResp `json:"crop_box"`
 	// This field is from variant [ParseV2ParametersResp].
-	FastOptions any `json:"fast_options"`
+	FastOptions ParseV2ParametersFastOptionsResp `json:"fast_options"`
 	// This field is from variant [ParseV2ParametersResp].
 	InputOptions ParseV2ParametersInputOptionsResp `json:"input_options"`
 	// This field is from variant [ParseV2ParametersResp].
@@ -1369,9 +1369,8 @@ type ParseV2ParametersResp struct {
 	//
 	// Fast tier uses deterministic algorithms for text extraction without AI
 	// enhancement. It's the fastest and most cost-effective option, best suited for
-	// simple documents with standard layouts. Currently has no configurable options
-	// but reserved for future expansion.
-	FastOptions any `json:"fast_options" api:"nullable"`
+	// simple documents with standard layouts.
+	FastOptions ParseV2ParametersFastOptionsResp `json:"fast_options" api:"nullable"`
 	// Format-specific options (HTML, PDF, spreadsheet, presentation). Applied based on
 	// detected input file type
 	InputOptions ParseV2ParametersInputOptionsResp `json:"input_options"`
@@ -1509,6 +1508,29 @@ type ParseV2ParametersCropBoxResp struct {
 // Returns the unmodified JSON received from the API
 func (r ParseV2ParametersCropBoxResp) RawJSON() string { return r.JSON.raw }
 func (r *ParseV2ParametersCropBoxResp) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Options for fast tier parsing (rule-based, no AI).
+//
+// Fast tier uses deterministic algorithms for text extraction without AI
+// enhancement. It's the fastest and most cost-effective option, best suited for
+// simple documents with standard layouts.
+type ParseV2ParametersFastOptionsResp struct {
+	// Keep curly quotes, dashes and minus signs from the PDF text layer instead of
+	// ASCII forms.
+	PreserveTypographicPunctuation bool `json:"preserve_typographic_punctuation"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		PreserveTypographicPunctuation respjson.Field
+		ExtraFields                    map[string]respjson.Field
+		raw                            string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ParseV2ParametersFastOptionsResp) RawJSON() string { return r.JSON.raw }
+func (r *ParseV2ParametersFastOptionsResp) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -3338,9 +3360,8 @@ type ParseV2Parameters struct {
 	//
 	// Fast tier uses deterministic algorithms for text extraction without AI
 	// enhancement. It's the fastest and most cost-effective option, best suited for
-	// simple documents with standard layouts. Currently has no configurable options
-	// but reserved for future expansion.
-	FastOptions any `json:"fast_options,omitzero"`
+	// simple documents with standard layouts.
+	FastOptions ParseV2ParametersFastOptions `json:"fast_options,omitzero"`
 	// IDs of saved webhook configurations to notify for this job.
 	WebhookConfigurationIDs []string `json:"webhook_configuration_ids,omitzero"`
 	// Crop boundaries to process only a portion of each page. Values are ratios 0-1
@@ -3418,6 +3439,26 @@ func (r ParseV2ParametersCropBox) MarshalJSON() (data []byte, err error) {
 	return param.MarshalObject(r, (*shadow)(&r))
 }
 func (r *ParseV2ParametersCropBox) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Options for fast tier parsing (rule-based, no AI).
+//
+// Fast tier uses deterministic algorithms for text extraction without AI
+// enhancement. It's the fastest and most cost-effective option, best suited for
+// simple documents with standard layouts.
+type ParseV2ParametersFastOptions struct {
+	// Keep curly quotes, dashes and minus signs from the PDF text layer instead of
+	// ASCII forms.
+	PreserveTypographicPunctuation param.Opt[bool] `json:"preserve_typographic_punctuation,omitzero"`
+	paramObj
+}
+
+func (r ParseV2ParametersFastOptions) MarshalJSON() (data []byte, err error) {
+	type shadow ParseV2ParametersFastOptions
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ParseV2ParametersFastOptions) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 

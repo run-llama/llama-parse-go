@@ -44,9 +44,11 @@ func TestParsingNewWithOptionalParams(t *testing.T) {
 			Top:    llamacloud.Float(0),
 		},
 		DisableCache: llamacloud.Bool(true),
-		FastOptions:  map[string]any{},
-		FileID:       llamacloud.String("file_id"),
-		HTTPProxy:    llamacloud.String("https:"),
+		FastOptions: llamacloud.ParsingNewParamsFastOptions{
+			PreserveTypographicPunctuation: llamacloud.Bool(true),
+		},
+		FileID:    llamacloud.String("file_id"),
+		HTTPProxy: llamacloud.String("https:"),
 		InputOptions: llamacloud.ParsingNewParamsInputOptions{
 			HTML: llamacloud.ParsingNewParamsInputOptionsHTML{
 				MakeAllElementsVisible:   llamacloud.Bool(true),
