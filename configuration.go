@@ -526,6 +526,8 @@ type ConfigurationCreateParametersSpreadsheetV1 struct {
 	FlattenHierarchicalTables bool `json:"flatten_hierarchical_tables"`
 	// Deprecated: controlled by `tier`. Whether to generate additional metadata
 	// (title, description) for each extracted region. Honored only on `agentic`.
+	//
+	// Deprecated: deprecated
 	GenerateAdditionalMetadata bool `json:"generate_additional_metadata"`
 	// Whether to include hidden cells when extracting regions from the spreadsheet.
 	IncludeHiddenCells bool `json:"include_hidden_cells"`
@@ -536,11 +538,15 @@ type ConfigurationCreateParametersSpreadsheetV1 struct {
 	// domain-specific extraction. Supported values: 'financial-standard',
 	// 'financial-enhanced', 'financial-precise'. Default None uses the general-purpose
 	// pipeline. Honored only on `agentic`.
+	//
+	// Deprecated: deprecated
 	Specialization string `json:"specialization" api:"nullable"`
 	// Deprecated: controlled by `tier`. Influences how likely similar-looking regions
 	// are merged into a single table. Honored only on `agentic`.
 	//
 	// Any of "strong", "weak".
+	//
+	// Deprecated: deprecated
 	TableMergeSensitivity string `json:"table_merge_sensitivity"`
 	// Spreadsheet extraction tier. `cost_effective` uses the rule-based/ML-only
 	// pipeline; `agentic` uses the full pipeline.
@@ -549,6 +555,8 @@ type ConfigurationCreateParametersSpreadsheetV1 struct {
 	Tier string `json:"tier"`
 	// Deprecated: controlled by `tier`. Enables experimental processing. Honored only
 	// on `agentic`.
+	//
+	// Deprecated: deprecated
 	UseExperimentalProcessing bool `json:"use_experimental_processing"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -640,17 +648,23 @@ type ConfigurationCreateParametersSpreadsheetV1Param struct {
 	// domain-specific extraction. Supported values: 'financial-standard',
 	// 'financial-enhanced', 'financial-precise'. Default None uses the general-purpose
 	// pipeline. Honored only on `agentic`.
+	//
+	// Deprecated: deprecated
 	Specialization param.Opt[string] `json:"specialization,omitzero"`
 	// Return a flattened dataframe when a detected table is recognized as
 	// hierarchical.
 	FlattenHierarchicalTables param.Opt[bool] `json:"flatten_hierarchical_tables,omitzero"`
 	// Deprecated: controlled by `tier`. Whether to generate additional metadata
 	// (title, description) for each extracted region. Honored only on `agentic`.
+	//
+	// Deprecated: deprecated
 	GenerateAdditionalMetadata param.Opt[bool] `json:"generate_additional_metadata,omitzero"`
 	// Whether to include hidden cells when extracting regions from the spreadsheet.
 	IncludeHiddenCells param.Opt[bool] `json:"include_hidden_cells,omitzero"`
 	// Deprecated: controlled by `tier`. Enables experimental processing. Honored only
 	// on `agentic`.
+	//
+	// Deprecated: deprecated
 	UseExperimentalProcessing param.Opt[bool] `json:"use_experimental_processing,omitzero"`
 	// The names of the sheets to extract regions from. If empty, all sheets will be
 	// processed.
@@ -659,6 +673,8 @@ type ConfigurationCreateParametersSpreadsheetV1Param struct {
 	// are merged into a single table. Honored only on `agentic`.
 	//
 	// Any of "strong", "weak".
+	//
+	// Deprecated: deprecated
 	TableMergeSensitivity string `json:"table_merge_sensitivity,omitzero"`
 	// Spreadsheet extraction tier. `cost_effective` uses the rule-based/ML-only
 	// pipeline; `agentic` uses the full pipeline.
@@ -953,6 +969,8 @@ type ConfigurationResponseParametersSpreadsheetV1 struct {
 	FlattenHierarchicalTables bool `json:"flatten_hierarchical_tables"`
 	// Deprecated: controlled by `tier`. Whether to generate additional metadata
 	// (title, description) for each extracted region. Honored only on `agentic`.
+	//
+	// Deprecated: deprecated
 	GenerateAdditionalMetadata bool `json:"generate_additional_metadata"`
 	// Whether to include hidden cells when extracting regions from the spreadsheet.
 	IncludeHiddenCells bool `json:"include_hidden_cells"`
@@ -963,11 +981,15 @@ type ConfigurationResponseParametersSpreadsheetV1 struct {
 	// domain-specific extraction. Supported values: 'financial-standard',
 	// 'financial-enhanced', 'financial-precise'. Default None uses the general-purpose
 	// pipeline. Honored only on `agentic`.
+	//
+	// Deprecated: deprecated
 	Specialization string `json:"specialization" api:"nullable"`
 	// Deprecated: controlled by `tier`. Influences how likely similar-looking regions
 	// are merged into a single table. Honored only on `agentic`.
 	//
 	// Any of "strong", "weak".
+	//
+	// Deprecated: deprecated
 	TableMergeSensitivity string `json:"table_merge_sensitivity"`
 	// Spreadsheet extraction tier. `cost_effective` uses the rule-based/ML-only
 	// pipeline; `agentic` uses the full pipeline.
@@ -976,6 +998,8 @@ type ConfigurationResponseParametersSpreadsheetV1 struct {
 	Tier string `json:"tier"`
 	// Deprecated: controlled by `tier`. Enables experimental processing. Honored only
 	// on `agentic`.
+	//
+	// Deprecated: deprecated
 	UseExperimentalProcessing bool `json:"use_experimental_processing"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -1040,6 +1064,8 @@ type ExtractV2ParametersResp struct {
 	// per_page or per_table_row.
 	//
 	// Any of "per_doc", "per_page", "per_table_row".
+	//
+	// Deprecated: deprecated
 	ExtractionTarget ExtractV2ParametersExtractionTarget `json:"extraction_target"`
 	// The most Extract credits a Max effort job may bill per page, page price
 	// included. Requires effort 'max' on agentic_plus.
@@ -1281,6 +1307,8 @@ type ExtractV2Parameters struct {
 	// per_page or per_table_row.
 	//
 	// Any of "per_doc", "per_page", "per_table_row".
+	//
+	// Deprecated: deprecated
 	ExtractionTarget ExtractV2ParametersExtractionTarget `json:"extraction_target,omitzero"`
 	// Extract tier: cost_effective (5 credits/page), agentic (15 credits/page),
 	// agentic_plus (50 credits/page), or turbo (10 credits/page)
@@ -4957,17 +4985,23 @@ type ConfigurationUpdateParamsParametersSpreadsheetV1 struct {
 	// domain-specific extraction. Supported values: 'financial-standard',
 	// 'financial-enhanced', 'financial-precise'. Default None uses the general-purpose
 	// pipeline. Honored only on `agentic`.
+	//
+	// Deprecated: deprecated
 	Specialization param.Opt[string] `json:"specialization,omitzero"`
 	// Return a flattened dataframe when a detected table is recognized as
 	// hierarchical.
 	FlattenHierarchicalTables param.Opt[bool] `json:"flatten_hierarchical_tables,omitzero"`
 	// Deprecated: controlled by `tier`. Whether to generate additional metadata
 	// (title, description) for each extracted region. Honored only on `agentic`.
+	//
+	// Deprecated: deprecated
 	GenerateAdditionalMetadata param.Opt[bool] `json:"generate_additional_metadata,omitzero"`
 	// Whether to include hidden cells when extracting regions from the spreadsheet.
 	IncludeHiddenCells param.Opt[bool] `json:"include_hidden_cells,omitzero"`
 	// Deprecated: controlled by `tier`. Enables experimental processing. Honored only
 	// on `agentic`.
+	//
+	// Deprecated: deprecated
 	UseExperimentalProcessing param.Opt[bool] `json:"use_experimental_processing,omitzero"`
 	// The names of the sheets to extract regions from. If empty, all sheets will be
 	// processed.
@@ -4976,6 +5010,8 @@ type ConfigurationUpdateParamsParametersSpreadsheetV1 struct {
 	// are merged into a single table. Honored only on `agentic`.
 	//
 	// Any of "strong", "weak".
+	//
+	// Deprecated: deprecated
 	TableMergeSensitivity string `json:"table_merge_sensitivity,omitzero"`
 	// Spreadsheet extraction tier. `cost_effective` uses the rule-based/ML-only
 	// pipeline; `agentic` uses the full pipeline.

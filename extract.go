@@ -214,6 +214,8 @@ type ExtractConfiguration struct {
 	// per_page or per_table_row.
 	//
 	// Any of "per_doc", "per_page", "per_table_row".
+	//
+	// Deprecated: deprecated
 	ExtractionTarget ExtractConfigurationExtractionTarget `json:"extraction_target"`
 	// The most Extract credits a Max effort job may bill per page, page price
 	// included. Requires effort 'max' on agentic_plus.
@@ -454,6 +456,8 @@ type ExtractConfigurationParam struct {
 	// per_page or per_table_row.
 	//
 	// Any of "per_doc", "per_page", "per_table_row".
+	//
+	// Deprecated: deprecated
 	ExtractionTarget ExtractConfigurationExtractionTarget `json:"extraction_target,omitzero"`
 	// Extract tier: cost_effective (5 credits/page), agentic (15 credits/page),
 	// agentic_plus (50 credits/page), or turbo (10 credits/page)
@@ -1087,8 +1091,12 @@ type ExtractedFieldMetadata struct {
 	// sub-field entries recursively.
 	DocumentMetadata map[string]*ExtractedFieldMetadataDocumentMetadataUnion `json:"document_metadata" api:"nullable"`
 	// Deprecated. Per-page metadata when extraction_target is per_page.
+	//
+	// Deprecated: deprecated
 	PageMetadata []map[string]*ExtractedFieldMetadataPageMetadataUnion `json:"page_metadata" api:"nullable"`
 	// Deprecated. Per-row metadata when extraction_target is per_table_row.
+	//
+	// Deprecated: deprecated
 	RowMetadata []map[string]*ExtractedFieldMetadataRowMetadataUnion `json:"row_metadata" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
