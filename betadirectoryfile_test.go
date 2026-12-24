@@ -72,6 +72,7 @@ func TestBetaDirectoryFileListWithOptionalParams(t *testing.T) {
 		context.TODO(),
 		"directory_id",
 		llamacloud.BetaDirectoryFileListParams{
+			DirectoryFileIDs:    []string{"string"},
 			DisplayName:         llamacloud.String("display_name"),
 			DisplayNameContains: llamacloud.String("display_name_contains"),
 			Expand:              []string{"string", "string"},
