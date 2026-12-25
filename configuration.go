@@ -1839,7 +1839,9 @@ type ParseV2ParametersOutputOptionsMarkdownTablesResp struct {
 	MergeContinuedTables bool `json:"merge_continued_tables" api:"nullable"`
 	// Output tables as markdown pipe tables instead of HTML &lt;table&gt; tags.
 	// Markdown tables are simpler but cannot represent complex structures like merged
-	// cells
+	// cells. On the `fast` tier and for uploaded Markdown files, tables can be pipe
+	// tables even when this is `false` or unset. Ignored when `tables_as_spreadsheet`
+	// is enabled
 	OutputTablesAsMarkdown bool `json:"output_tables_as_markdown" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -3726,7 +3728,9 @@ type ParseV2ParametersOutputOptionsMarkdownTables struct {
 	MergeContinuedTables param.Opt[bool] `json:"merge_continued_tables,omitzero"`
 	// Output tables as markdown pipe tables instead of HTML &lt;table&gt; tags.
 	// Markdown tables are simpler but cannot represent complex structures like merged
-	// cells
+	// cells. On the `fast` tier and for uploaded Markdown files, tables can be pipe
+	// tables even when this is `false` or unset. Ignored when `tables_as_spreadsheet`
+	// is enabled
 	OutputTablesAsMarkdown param.Opt[bool] `json:"output_tables_as_markdown,omitzero"`
 	paramObj
 }
