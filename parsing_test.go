@@ -44,9 +44,11 @@ func TestParsingNewWithOptionalParams(t *testing.T) {
 			Top:    llamacloud.Float(0),
 		},
 		DisableCache: llamacloud.Bool(true),
-		FastOptions:  map[string]any{},
-		FileID:       llamacloud.String("file_id"),
-		HTTPProxy:    llamacloud.String("https:"),
+		FastOptions: llamacloud.ParsingNewParamsFastOptions{
+			PreserveTypographicPunctuation: llamacloud.Bool(true),
+		},
+		FileID:    llamacloud.String("file_id"),
+		HTTPProxy: llamacloud.String("https:"),
 		InputOptions: llamacloud.ParsingNewParamsInputOptions{
 			HTML: llamacloud.ParsingNewParamsInputOptionsHTML{
 				MakeAllElementsVisible:   llamacloud.Bool(true),
@@ -64,6 +66,7 @@ func TestParsingNewWithOptionalParams(t *testing.T) {
 			},
 			Spreadsheet: llamacloud.ParsingNewParamsInputOptionsSpreadsheet{
 				DetectSubTablesInSheets:         llamacloud.Bool(true),
+				ExtractCellStyles:               llamacloud.Bool(true),
 				ForceFormulaComputationInSheets: llamacloud.Bool(true),
 				IncludeHiddenSheets:             llamacloud.Bool(true),
 			},
@@ -77,6 +80,8 @@ func TestParsingNewWithOptionalParams(t *testing.T) {
 				AnnotateLineNumbers: llamacloud.Bool(true),
 				AnnotateLinks:       llamacloud.Bool(true),
 				AnnotateRevisions:   llamacloud.Bool(true),
+				ChartsAsImages:      llamacloud.Bool(true),
+				DiagramsAsImages:    llamacloud.Bool(true),
 				InlineImages:        llamacloud.Bool(true),
 				Tables: llamacloud.ParsingNewParamsOutputOptionsMarkdownTables{
 					CompactMarkdownTables:           llamacloud.Bool(true),

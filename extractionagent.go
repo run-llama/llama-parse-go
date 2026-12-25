@@ -125,15 +125,20 @@ type ExtractAgentConfig struct {
 	//
 	// Any of "BALANCED", "FAST", "MULTIMODAL", "PREMIUM".
 	ExtractionMode string `json:"extraction_mode"`
-	// The extraction target specified.
+	// Deprecated. Define repeating items as an array in data_schema instead of using
+	// PER_PAGE or PER_TABLE_ROW.
 	//
 	// Any of "PER_DOC", "PER_PAGE", "PER_TABLE_ROW".
+	//
+	// Deprecated: deprecated
 	ExtractionTarget string `json:"extraction_target"`
 	// Whether to use high resolution mode for the extraction.
 	HighResolutionMode bool `json:"high_resolution_mode"`
 	// Whether to invalidate the cache for the extraction.
 	InvalidateCache bool `json:"invalidate_cache"`
 	// DEPRECATED: Whether to use fast mode for multimodal extraction.
+	//
+	// Deprecated: deprecated
 	MultimodalFastMode bool `json:"multimodal_fast_mode"`
 	// Number of pages to pass as context on long document extraction.
 	NumPagesContext int64 `json:"num_pages_context" api:"nullable"`
