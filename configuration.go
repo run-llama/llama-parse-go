@@ -1046,11 +1046,12 @@ type ExtractV2ParametersResp struct {
 	// More precise citation bounding boxes. Set to false for faster extraction with
 	// less precise boxes.
 	AdvancedCitations bool `json:"advanced_citations"`
-	// Include citations in results. Returned under `extract_metadata` (auto-included
-	// when set). Text-level on `turbo` (no bounding boxes).
+	// Include citations in results. Returned under `extract_metadata` when you read
+	// the job with `expand=extract_metadata`. Text-level on `turbo` (no bounding
+	// boxes).
 	CiteSources bool `json:"cite_sources"`
-	// Include confidence scores in results. Returned under `extract_metadata`
-	// (auto-included when set).
+	// Include confidence scores in results. Returned under `extract_metadata` when you
+	// read the job with `expand=extract_metadata`.
 	ConfidenceScores bool `json:"confidence_scores"`
 	// Disable reuse and storage of Extract results
 	DisableCache bool `json:"disable_cache"`
@@ -1271,11 +1272,12 @@ type ExtractV2Parameters struct {
 	// More precise citation bounding boxes. Set to false for faster extraction with
 	// less precise boxes.
 	AdvancedCitations param.Opt[bool] `json:"advanced_citations,omitzero"`
-	// Include citations in results. Returned under `extract_metadata` (auto-included
-	// when set). Text-level on `turbo` (no bounding boxes).
+	// Include citations in results. Returned under `extract_metadata` when you read
+	// the job with `expand=extract_metadata`. Text-level on `turbo` (no bounding
+	// boxes).
 	CiteSources param.Opt[bool] `json:"cite_sources,omitzero"`
-	// Include confidence scores in results. Returned under `extract_metadata`
-	// (auto-included when set).
+	// Include confidence scores in results. Returned under `extract_metadata` when you
+	// read the job with `expand=extract_metadata`.
 	ConfidenceScores param.Opt[bool] `json:"confidence_scores,omitzero"`
 	// Disable reuse and storage of Extract results
 	DisableCache param.Opt[bool] `json:"disable_cache,omitzero"`
