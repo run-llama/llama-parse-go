@@ -40,6 +40,7 @@ func TestClassifyNewWithOptionalParams(t *testing.T) {
 					MaxPages:    llamacloud.Int(10),
 					TargetPages: llamacloud.String("1,3,5-7"),
 				},
+				Version: llamacloud.String("latest"),
 			},
 			ConfigurationID:         llamacloud.String("cfg-11111111-2222-3333-4444-555555555555"),
 			FileID:                  llamacloud.String("dfl-aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"),

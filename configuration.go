@@ -126,12 +126,16 @@ type ClassifyV2ParametersResp struct {
 	Mode ClassifyV2ParametersMode `json:"mode"`
 	// Parsing configuration for classify jobs.
 	ParsingConfiguration ClassifyV2ParametersParsingConfigurationResp `json:"parsing_configuration" api:"nullable"`
+	// Classify version to run, such as '1.0.1'. Omit or use 'latest' for the newest
+	// release.
+	Version string `json:"version" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		ProductType          respjson.Field
 		Rules                respjson.Field
 		Mode                 respjson.Field
 		ParsingConfiguration respjson.Field
+		Version              respjson.Field
 		ExtraFields          map[string]respjson.Field
 		raw                  string
 	} `json:"-"`
@@ -211,6 +215,9 @@ func (r *ClassifyV2ParametersParsingConfigurationResp) UnmarshalJSON(data []byte
 type ClassifyV2Parameters struct {
 	// Classify rules to evaluate against the document (at least one required)
 	Rules []ClassifyV2ParametersRule `json:"rules,omitzero" api:"required"`
+	// Classify version to run, such as '1.0.1'. Omit or use 'latest' for the newest
+	// release.
+	Version param.Opt[string] `json:"version,omitzero"`
 	// Parsing configuration for classify jobs.
 	ParsingConfiguration ClassifyV2ParametersParsingConfiguration `json:"parsing_configuration,omitzero"`
 	// Classify execution mode
@@ -320,6 +327,7 @@ type ConfigurationCreateParametersUnion struct {
 	Mode ClassifyV2ParametersMode `json:"mode"`
 	// This field is from variant [ClassifyV2ParametersResp].
 	ParsingConfiguration ClassifyV2ParametersParsingConfigurationResp `json:"parsing_configuration"`
+	Version              string                                       `json:"version"`
 	// This field is from variant [ExtractV2ParametersResp].
 	DataSchema map[string]*ExtractV2ParametersDataSchemaUnionResp `json:"data_schema"`
 	// This field is from variant [ExtractV2ParametersResp].
@@ -346,7 +354,6 @@ type ConfigurationCreateParametersUnion struct {
 	SystemPrompt string `json:"system_prompt"`
 	TargetPages  string `json:"target_pages"`
 	Tier         string `json:"tier"`
-	Version      string `json:"version"`
 	// This field is from variant [ParseV2ParametersResp].
 	AgenticOptions ParseV2ParametersAgenticOptionsResp `json:"agentic_options"`
 	// This field is from variant [ParseV2ParametersResp].
@@ -392,6 +399,7 @@ type ConfigurationCreateParametersUnion struct {
 		Rules                      respjson.Field
 		Mode                       respjson.Field
 		ParsingConfiguration       respjson.Field
+		Version                    respjson.Field
 		DataSchema                 respjson.Field
 		AdvancedCitations          respjson.Field
 		CiteSources                respjson.Field
@@ -408,7 +416,6 @@ type ConfigurationCreateParametersUnion struct {
 		SystemPrompt               respjson.Field
 		TargetPages                respjson.Field
 		Tier                       respjson.Field
-		Version                    respjson.Field
 		AgenticOptions             respjson.Field
 		ClientName                 respjson.Field
 		CropBox                    respjson.Field
@@ -763,6 +770,7 @@ type ConfigurationResponseParametersUnion struct {
 	Mode ClassifyV2ParametersMode `json:"mode"`
 	// This field is from variant [ClassifyV2ParametersResp].
 	ParsingConfiguration ClassifyV2ParametersParsingConfigurationResp `json:"parsing_configuration"`
+	Version              string                                       `json:"version"`
 	// This field is from variant [ExtractV2ParametersResp].
 	DataSchema map[string]*ExtractV2ParametersDataSchemaUnionResp `json:"data_schema"`
 	// This field is from variant [ExtractV2ParametersResp].
@@ -789,7 +797,6 @@ type ConfigurationResponseParametersUnion struct {
 	SystemPrompt string `json:"system_prompt"`
 	TargetPages  string `json:"target_pages"`
 	Tier         string `json:"tier"`
-	Version      string `json:"version"`
 	// This field is from variant [ParseV2ParametersResp].
 	AgenticOptions ParseV2ParametersAgenticOptionsResp `json:"agentic_options"`
 	// This field is from variant [ParseV2ParametersResp].
@@ -835,6 +842,7 @@ type ConfigurationResponseParametersUnion struct {
 		Rules                      respjson.Field
 		Mode                       respjson.Field
 		ParsingConfiguration       respjson.Field
+		Version                    respjson.Field
 		DataSchema                 respjson.Field
 		AdvancedCitations          respjson.Field
 		CiteSources                respjson.Field
@@ -851,7 +859,6 @@ type ConfigurationResponseParametersUnion struct {
 		SystemPrompt               respjson.Field
 		TargetPages                respjson.Field
 		Tier                       respjson.Field
-		Version                    respjson.Field
 		AgenticOptions             respjson.Field
 		ClientName                 respjson.Field
 		CropBox                    respjson.Field

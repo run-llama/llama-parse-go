@@ -169,11 +169,15 @@ type ClassifyConfiguration struct {
 	Mode ClassifyConfigurationMode `json:"mode"`
 	// Parsing configuration for classify jobs.
 	ParsingConfiguration ClassifyConfigurationParsingConfiguration `json:"parsing_configuration" api:"nullable"`
+	// Classify version to run, such as '1.0.1'. Omit or use 'latest' for the newest
+	// release.
+	Version string `json:"version" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Rules                respjson.Field
 		Mode                 respjson.Field
 		ParsingConfiguration respjson.Field
+		Version              respjson.Field
 		ExtraFields          map[string]respjson.Field
 		raw                  string
 	} `json:"-"`
@@ -253,6 +257,9 @@ func (r *ClassifyConfigurationParsingConfiguration) UnmarshalJSON(data []byte) e
 type ClassifyConfigurationParam struct {
 	// Classify rules to evaluate against the document (at least one required)
 	Rules []ClassifyConfigurationRuleParam `json:"rules,omitzero" api:"required"`
+	// Classify version to run, such as '1.0.1'. Omit or use 'latest' for the newest
+	// release.
+	Version param.Opt[string] `json:"version,omitzero"`
 	// Parsing configuration for classify jobs.
 	ParsingConfiguration ClassifyConfigurationParsingConfigurationParam `json:"parsing_configuration,omitzero"`
 	// Classify execution mode
