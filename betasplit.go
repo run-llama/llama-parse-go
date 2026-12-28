@@ -213,11 +213,15 @@ type SplitSegmentResponse struct {
 	// hidden slides are skipped unless the parse config or parse job sets
 	// `input_options.presentation.include_hidden_slides`.
 	Pages []int64 `json:"pages" api:"required"`
+	// Beta: 0-1 confidence, lower means review first. Not a probability. Null if not
+	// computed.
+	Confidence float64 `json:"confidence" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Category           respjson.Field
 		ConfidenceCategory respjson.Field
 		Pages              respjson.Field
+		Confidence         respjson.Field
 		ExtraFields        map[string]respjson.Field
 		raw                string
 	} `json:"-"`
