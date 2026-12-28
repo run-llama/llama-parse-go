@@ -35,7 +35,8 @@ func TestConfigurationNewWithOptionalParams(t *testing.T) {
 						Description: "contains invoice number, line items, and total amount",
 						Type:        "invoice",
 					}},
-					Mode: llamacloud.ClassifyV2ParametersModeFast,
+					AllowNoMatch: llamacloud.ClassifyV2ParametersAllowNoMatchForbid,
+					Mode:         llamacloud.ClassifyV2ParametersModeFast,
 					ParsingConfiguration: llamacloud.ClassifyV2ParametersParsingConfiguration{
 						Lang:        llamacloud.String("en"),
 						MaxPages:    llamacloud.Int(10),
@@ -113,7 +114,8 @@ func TestConfigurationUpdateWithOptionalParams(t *testing.T) {
 						Description: "contains invoice number, line items, and total amount",
 						Type:        "invoice",
 					}},
-					Mode: llamacloud.ClassifyV2ParametersModeFast,
+					AllowNoMatch: llamacloud.ClassifyV2ParametersAllowNoMatchForbid,
+					Mode:         llamacloud.ClassifyV2ParametersModeFast,
 					ParsingConfiguration: llamacloud.ClassifyV2ParametersParsingConfiguration{
 						Lang:        llamacloud.String("en"),
 						MaxPages:    llamacloud.Int(10),

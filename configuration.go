@@ -120,6 +120,11 @@ type ClassifyV2ParametersResp struct {
 	ProductType constant.ClassifyV2 `json:"product_type" default:"classify_v2"`
 	// Classify rules to evaluate against the document (at least one required)
 	Rules []ClassifyV2ParametersRuleResp `json:"rules" api:"required"`
+	// Whether the result type may be null. 'include' (default) allows it; 'forbid'
+	// requires a rule type.
+	//
+	// Any of "forbid", "include".
+	AllowNoMatch ClassifyV2ParametersAllowNoMatch `json:"allow_no_match" api:"nullable"`
 	// Classify execution mode
 	//
 	// Any of "FAST".
@@ -133,6 +138,7 @@ type ClassifyV2ParametersResp struct {
 	JSON struct {
 		ProductType          respjson.Field
 		Rules                respjson.Field
+		AllowNoMatch         respjson.Field
 		Mode                 respjson.Field
 		ParsingConfiguration respjson.Field
 		Version              respjson.Field
@@ -177,6 +183,15 @@ func (r *ClassifyV2ParametersRuleResp) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
+// Whether the result type may be null. 'include' (default) allows it; 'forbid'
+// requires a rule type.
+type ClassifyV2ParametersAllowNoMatch string
+
+const (
+	ClassifyV2ParametersAllowNoMatchForbid  ClassifyV2ParametersAllowNoMatch = "forbid"
+	ClassifyV2ParametersAllowNoMatchInclude ClassifyV2ParametersAllowNoMatch = "include"
+)
+
 // Classify execution mode
 type ClassifyV2ParametersMode string
 
@@ -218,6 +233,11 @@ type ClassifyV2Parameters struct {
 	// Classify version to run, such as '1.0.1'. Omit or use 'latest' for the newest
 	// release.
 	Version param.Opt[string] `json:"version,omitzero"`
+	// Whether the result type may be null. 'include' (default) allows it; 'forbid'
+	// requires a rule type.
+	//
+	// Any of "forbid", "include".
+	AllowNoMatch ClassifyV2ParametersAllowNoMatch `json:"allow_no_match,omitzero"`
 	// Parsing configuration for classify jobs.
 	ParsingConfiguration ClassifyV2ParametersParsingConfiguration `json:"parsing_configuration,omitzero"`
 	// Classify execution mode
@@ -324,6 +344,8 @@ type ConfigurationCreateParametersUnion struct {
 	// This field is from variant [ClassifyV2ParametersResp].
 	Rules []ClassifyV2ParametersRuleResp `json:"rules"`
 	// This field is from variant [ClassifyV2ParametersResp].
+	AllowNoMatch ClassifyV2ParametersAllowNoMatch `json:"allow_no_match"`
+	// This field is from variant [ClassifyV2ParametersResp].
 	Mode ClassifyV2ParametersMode `json:"mode"`
 	// This field is from variant [ClassifyV2ParametersResp].
 	ParsingConfiguration ClassifyV2ParametersParsingConfigurationResp `json:"parsing_configuration"`
@@ -397,6 +419,7 @@ type ConfigurationCreateParametersUnion struct {
 	JSON                      struct {
 		ProductType                respjson.Field
 		Rules                      respjson.Field
+		AllowNoMatch               respjson.Field
 		Mode                       respjson.Field
 		ParsingConfiguration       respjson.Field
 		Version                    respjson.Field
@@ -767,6 +790,8 @@ type ConfigurationResponseParametersUnion struct {
 	// This field is from variant [ClassifyV2ParametersResp].
 	Rules []ClassifyV2ParametersRuleResp `json:"rules"`
 	// This field is from variant [ClassifyV2ParametersResp].
+	AllowNoMatch ClassifyV2ParametersAllowNoMatch `json:"allow_no_match"`
+	// This field is from variant [ClassifyV2ParametersResp].
 	Mode ClassifyV2ParametersMode `json:"mode"`
 	// This field is from variant [ClassifyV2ParametersResp].
 	ParsingConfiguration ClassifyV2ParametersParsingConfigurationResp `json:"parsing_configuration"`
@@ -840,6 +865,7 @@ type ConfigurationResponseParametersUnion struct {
 	JSON                      struct {
 		ProductType                respjson.Field
 		Rules                      respjson.Field
+		AllowNoMatch               respjson.Field
 		Mode                       respjson.Field
 		ParsingConfiguration       respjson.Field
 		Version                    respjson.Field

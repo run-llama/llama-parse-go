@@ -163,6 +163,11 @@ func (r *ClassifyService) GetCompletion(ctx context.Context, jobID string, query
 type ClassifyConfiguration struct {
 	// Classify rules to evaluate against the document (at least one required)
 	Rules []ClassifyConfigurationRule `json:"rules" api:"required"`
+	// Whether the result type may be null. 'include' (default) allows it; 'forbid'
+	// requires a rule type.
+	//
+	// Any of "forbid", "include".
+	AllowNoMatch ClassifyConfigurationAllowNoMatch `json:"allow_no_match" api:"nullable"`
 	// Classify execution mode
 	//
 	// Any of "FAST".
@@ -175,6 +180,7 @@ type ClassifyConfiguration struct {
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Rules                respjson.Field
+		AllowNoMatch         respjson.Field
 		Mode                 respjson.Field
 		ParsingConfiguration respjson.Field
 		Version              respjson.Field
@@ -219,6 +225,15 @@ func (r *ClassifyConfigurationRule) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
+// Whether the result type may be null. 'include' (default) allows it; 'forbid'
+// requires a rule type.
+type ClassifyConfigurationAllowNoMatch string
+
+const (
+	ClassifyConfigurationAllowNoMatchForbid  ClassifyConfigurationAllowNoMatch = "forbid"
+	ClassifyConfigurationAllowNoMatchInclude ClassifyConfigurationAllowNoMatch = "include"
+)
+
 // Classify execution mode
 type ClassifyConfigurationMode string
 
@@ -260,6 +275,11 @@ type ClassifyConfigurationParam struct {
 	// Classify version to run, such as '1.0.1'. Omit or use 'latest' for the newest
 	// release.
 	Version param.Opt[string] `json:"version,omitzero"`
+	// Whether the result type may be null. 'include' (default) allows it; 'forbid'
+	// requires a rule type.
+	//
+	// Any of "forbid", "include".
+	AllowNoMatch ClassifyConfigurationAllowNoMatch `json:"allow_no_match,omitzero"`
 	// Parsing configuration for classify jobs.
 	ParsingConfiguration ClassifyConfigurationParsingConfigurationParam `json:"parsing_configuration,omitzero"`
 	// Classify execution mode
