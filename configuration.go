@@ -125,6 +125,8 @@ type ClassifyV2ParametersResp struct {
 	//
 	// Any of "forbid", "include".
 	AllowNoMatch ClassifyV2ParametersAllowNoMatch `json:"allow_no_match" api:"nullable"`
+	// Disable reuse and storage of Classify results
+	DisableCache bool `json:"disable_cache"`
 	// Classify execution mode
 	//
 	// Any of "FAST".
@@ -139,6 +141,7 @@ type ClassifyV2ParametersResp struct {
 		ProductType          respjson.Field
 		Rules                respjson.Field
 		AllowNoMatch         respjson.Field
+		DisableCache         respjson.Field
 		Mode                 respjson.Field
 		ParsingConfiguration respjson.Field
 		Version              respjson.Field
@@ -233,6 +236,8 @@ type ClassifyV2Parameters struct {
 	// Classify version to run, such as '1.0.1'. Omit or use 'latest' for the newest
 	// release.
 	Version param.Opt[string] `json:"version,omitzero"`
+	// Disable reuse and storage of Classify results
+	DisableCache param.Opt[bool] `json:"disable_cache,omitzero"`
 	// Whether the result type may be null. 'include' (default) allows it; 'forbid'
 	// requires a rule type.
 	//
@@ -345,6 +350,7 @@ type ConfigurationCreateParametersUnion struct {
 	Rules []ClassifyV2ParametersRuleResp `json:"rules"`
 	// This field is from variant [ClassifyV2ParametersResp].
 	AllowNoMatch ClassifyV2ParametersAllowNoMatch `json:"allow_no_match"`
+	DisableCache bool                             `json:"disable_cache"`
 	// This field is from variant [ClassifyV2ParametersResp].
 	Mode ClassifyV2ParametersMode `json:"mode"`
 	// This field is from variant [ClassifyV2ParametersResp].
@@ -358,7 +364,6 @@ type ConfigurationCreateParametersUnion struct {
 	CiteSources bool `json:"cite_sources"`
 	// This field is from variant [ExtractV2ParametersResp].
 	ConfidenceScores bool `json:"confidence_scores"`
-	DisableCache     bool `json:"disable_cache"`
 	// This field is from variant [ExtractV2ParametersResp].
 	Effort ExtractV2ParametersEffort `json:"effort"`
 	// This field is from variant [ExtractV2ParametersResp].
@@ -420,6 +425,7 @@ type ConfigurationCreateParametersUnion struct {
 		ProductType                respjson.Field
 		Rules                      respjson.Field
 		AllowNoMatch               respjson.Field
+		DisableCache               respjson.Field
 		Mode                       respjson.Field
 		ParsingConfiguration       respjson.Field
 		Version                    respjson.Field
@@ -427,7 +433,6 @@ type ConfigurationCreateParametersUnion struct {
 		AdvancedCitations          respjson.Field
 		CiteSources                respjson.Field
 		ConfidenceScores           respjson.Field
-		DisableCache               respjson.Field
 		Effort                     respjson.Field
 		ExtractionTarget           respjson.Field
 		MaxCreditsPerPage          respjson.Field
@@ -791,6 +796,7 @@ type ConfigurationResponseParametersUnion struct {
 	Rules []ClassifyV2ParametersRuleResp `json:"rules"`
 	// This field is from variant [ClassifyV2ParametersResp].
 	AllowNoMatch ClassifyV2ParametersAllowNoMatch `json:"allow_no_match"`
+	DisableCache bool                             `json:"disable_cache"`
 	// This field is from variant [ClassifyV2ParametersResp].
 	Mode ClassifyV2ParametersMode `json:"mode"`
 	// This field is from variant [ClassifyV2ParametersResp].
@@ -804,7 +810,6 @@ type ConfigurationResponseParametersUnion struct {
 	CiteSources bool `json:"cite_sources"`
 	// This field is from variant [ExtractV2ParametersResp].
 	ConfidenceScores bool `json:"confidence_scores"`
-	DisableCache     bool `json:"disable_cache"`
 	// This field is from variant [ExtractV2ParametersResp].
 	Effort ExtractV2ParametersEffort `json:"effort"`
 	// This field is from variant [ExtractV2ParametersResp].
@@ -866,6 +871,7 @@ type ConfigurationResponseParametersUnion struct {
 		ProductType                respjson.Field
 		Rules                      respjson.Field
 		AllowNoMatch               respjson.Field
+		DisableCache               respjson.Field
 		Mode                       respjson.Field
 		ParsingConfiguration       respjson.Field
 		Version                    respjson.Field
@@ -873,7 +879,6 @@ type ConfigurationResponseParametersUnion struct {
 		AdvancedCitations          respjson.Field
 		CiteSources                respjson.Field
 		ConfidenceScores           respjson.Field
-		DisableCache               respjson.Field
 		Effort                     respjson.Field
 		ExtractionTarget           respjson.Field
 		MaxCreditsPerPage          respjson.Field

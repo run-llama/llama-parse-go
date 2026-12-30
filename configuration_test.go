@@ -36,6 +36,7 @@ func TestConfigurationNewWithOptionalParams(t *testing.T) {
 						Type:        "invoice",
 					}},
 					AllowNoMatch: llamacloud.ClassifyV2ParametersAllowNoMatchForbid,
+					DisableCache: llamacloud.Bool(true),
 					Mode:         llamacloud.ClassifyV2ParametersModeFast,
 					ParsingConfiguration: llamacloud.ClassifyV2ParametersParsingConfiguration{
 						Lang:        llamacloud.String("en"),
@@ -115,6 +116,7 @@ func TestConfigurationUpdateWithOptionalParams(t *testing.T) {
 						Type:        "invoice",
 					}},
 					AllowNoMatch: llamacloud.ClassifyV2ParametersAllowNoMatchForbid,
+					DisableCache: llamacloud.Bool(true),
 					Mode:         llamacloud.ClassifyV2ParametersModeFast,
 					ParsingConfiguration: llamacloud.ClassifyV2ParametersParsingConfiguration{
 						Lang:        llamacloud.String("en"),

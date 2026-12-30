@@ -168,6 +168,8 @@ type ClassifyConfiguration struct {
 	//
 	// Any of "forbid", "include".
 	AllowNoMatch ClassifyConfigurationAllowNoMatch `json:"allow_no_match" api:"nullable"`
+	// Disable reuse and storage of Classify results
+	DisableCache bool `json:"disable_cache"`
 	// Classify execution mode
 	//
 	// Any of "FAST".
@@ -181,6 +183,7 @@ type ClassifyConfiguration struct {
 	JSON struct {
 		Rules                respjson.Field
 		AllowNoMatch         respjson.Field
+		DisableCache         respjson.Field
 		Mode                 respjson.Field
 		ParsingConfiguration respjson.Field
 		Version              respjson.Field
@@ -275,6 +278,8 @@ type ClassifyConfigurationParam struct {
 	// Classify version to run, such as '1.0.1'. Omit or use 'latest' for the newest
 	// release.
 	Version param.Opt[string] `json:"version,omitzero"`
+	// Disable reuse and storage of Classify results
+	DisableCache param.Opt[bool] `json:"disable_cache,omitzero"`
 	// Whether the result type may be null. 'include' (default) allows it; 'forbid'
 	// requires a rule type.
 	//
