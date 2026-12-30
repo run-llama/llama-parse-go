@@ -7297,6 +7297,9 @@ type ParsingNewParamsInputOptionsImage struct {
 	// when the document is tilted or surrounded by background. Images that already
 	// look like clean scans are left untouched
 	CameraPhotoCorrection param.Opt[bool] `json:"camera_photo_correction,omitzero"`
+	// Flatten curled, tilted or small photo and scan pages before parsing
+	// (`cost_effective` and `agentic` only)
+	PageDewarp param.Opt[bool] `json:"page_dewarp,omitzero"`
 	paramObj
 }
 

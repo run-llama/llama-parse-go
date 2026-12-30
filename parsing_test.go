@@ -57,6 +57,7 @@ func TestParsingNewWithOptionalParams(t *testing.T) {
 			},
 			Image: llamacloud.ParsingNewParamsInputOptionsImage{
 				CameraPhotoCorrection: llamacloud.Bool(true),
+				PageDewarp:            llamacloud.Bool(true),
 			},
 			Pdf: map[string]any{},
 			Presentation: llamacloud.ParsingNewParamsInputOptionsPresentation{
