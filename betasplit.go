@@ -427,6 +427,8 @@ type BetaSplitNewParamsConfiguration struct {
 	// Split version to run. Omit for the current release. Preview versions are
 	// selectable by name and never resolved automatically.
 	Version param.Opt[string] `json:"version,omitzero"`
+	// Disable reuse and storage of Split results.
+	DisableCache param.Opt[bool] `json:"disable_cache,omitzero"`
 	// Strategy for splitting documents.
 	SplittingStrategy BetaSplitNewParamsConfigurationSplittingStrategy `json:"splitting_strategy,omitzero"`
 	paramObj

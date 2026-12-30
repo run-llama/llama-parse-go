@@ -4684,6 +4684,8 @@ type SplitV1ParametersResp struct {
 	Categories []SplitCategory `json:"categories" api:"required"`
 	// Product type.
 	ProductType constant.SplitV1 `json:"product_type" default:"split_v1"`
+	// Disable reuse and storage of Split results.
+	DisableCache bool `json:"disable_cache"`
 	// Saved parse configuration ID to control how the document is parsed before
 	// splitting. Takes precedence over parse_tier. Configurations that restrict pages
 	// (`target_pages` or `max_pages` on the parse configuration) are rejected: split
@@ -4708,6 +4710,7 @@ type SplitV1ParametersResp struct {
 	JSON struct {
 		Categories        respjson.Field
 		ProductType       respjson.Field
+		DisableCache      respjson.Field
 		ParseConfigID     respjson.Field
 		ParseTier         respjson.Field
 		SplittingStrategy respjson.Field
@@ -4801,6 +4804,8 @@ type SplitV1Parameters struct {
 	// Split version to run. Omit for the current release. Preview versions are
 	// selectable by name and never resolved automatically.
 	Version param.Opt[string] `json:"version,omitzero"`
+	// Disable reuse and storage of Split results.
+	DisableCache param.Opt[bool] `json:"disable_cache,omitzero"`
 	// Parse tier used to read the document before splitting. Defaults to fast. Ignored
 	// when a completed parse job is supplied as file_input.
 	//
