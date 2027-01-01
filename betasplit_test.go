@@ -39,6 +39,7 @@ func TestBetaSplitNewWithOptionalParams(t *testing.T) {
 				Name:        "x",
 				Description: llamacloud.String("x"),
 			}},
+			DisableCache: llamacloud.Bool(true),
 			SplittingStrategy: llamacloud.BetaSplitNewParamsConfigurationSplittingStrategy{
 				AllowUncategorized: "forbid",
 				CustomInstructions: llamacloud.String("Start a new segment at every signature page."),

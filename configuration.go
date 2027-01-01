@@ -99,6 +99,9 @@ func (r *ConfigurationService) ListAutoPaging(ctx context.Context, query Configu
 }
 
 // Delete a product configuration.
+//
+// Returns 409 and deletes nothing while the configuration is in use; the response
+// lists what uses it.
 func (r *ConfigurationService) Delete(ctx context.Context, configID string, body ConfigurationDeleteParams, opts ...option.RequestOption) (err error) {
 	opts = slices.Concat(r.options, opts)
 	opts = append([]option.RequestOption{option.WithHeader("Accept", "*/*")}, opts...)
@@ -117,18 +120,31 @@ type ClassifyV2ParametersResp struct {
 	ProductType constant.ClassifyV2 `json:"product_type" default:"classify_v2"`
 	// Classify rules to evaluate against the document (at least one required)
 	Rules []ClassifyV2ParametersRuleResp `json:"rules" api:"required"`
+	// Whether the result type may be null. 'include' (default) allows it; 'forbid'
+	// requires a rule type.
+	//
+	// Any of "forbid", "include".
+	AllowNoMatch ClassifyV2ParametersAllowNoMatch `json:"allow_no_match" api:"nullable"`
+	// Disable reuse and storage of Classify results
+	DisableCache bool `json:"disable_cache"`
 	// Classify execution mode
 	//
 	// Any of "FAST".
 	Mode ClassifyV2ParametersMode `json:"mode"`
 	// Parsing configuration for classify jobs.
 	ParsingConfiguration ClassifyV2ParametersParsingConfigurationResp `json:"parsing_configuration" api:"nullable"`
+	// Classify version to run, such as '1.0.1'. Omit or use 'latest' for the newest
+	// release.
+	Version string `json:"version" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		ProductType          respjson.Field
 		Rules                respjson.Field
+		AllowNoMatch         respjson.Field
+		DisableCache         respjson.Field
 		Mode                 respjson.Field
 		ParsingConfiguration respjson.Field
+		Version              respjson.Field
 		ExtraFields          map[string]respjson.Field
 		raw                  string
 	} `json:"-"`
@@ -170,6 +186,15 @@ func (r *ClassifyV2ParametersRuleResp) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
+// Whether the result type may be null. 'include' (default) allows it; 'forbid'
+// requires a rule type.
+type ClassifyV2ParametersAllowNoMatch string
+
+const (
+	ClassifyV2ParametersAllowNoMatchForbid  ClassifyV2ParametersAllowNoMatch = "forbid"
+	ClassifyV2ParametersAllowNoMatchInclude ClassifyV2ParametersAllowNoMatch = "include"
+)
+
 // Classify execution mode
 type ClassifyV2ParametersMode string
 
@@ -208,6 +233,16 @@ func (r *ClassifyV2ParametersParsingConfigurationResp) UnmarshalJSON(data []byte
 type ClassifyV2Parameters struct {
 	// Classify rules to evaluate against the document (at least one required)
 	Rules []ClassifyV2ParametersRule `json:"rules,omitzero" api:"required"`
+	// Classify version to run, such as '1.0.1'. Omit or use 'latest' for the newest
+	// release.
+	Version param.Opt[string] `json:"version,omitzero"`
+	// Disable reuse and storage of Classify results
+	DisableCache param.Opt[bool] `json:"disable_cache,omitzero"`
+	// Whether the result type may be null. 'include' (default) allows it; 'forbid'
+	// requires a rule type.
+	//
+	// Any of "forbid", "include".
+	AllowNoMatch ClassifyV2ParametersAllowNoMatch `json:"allow_no_match,omitzero"`
 	// Parsing configuration for classify jobs.
 	ParsingConfiguration ClassifyV2ParametersParsingConfiguration `json:"parsing_configuration,omitzero"`
 	// Classify execution mode
@@ -314,9 +349,13 @@ type ConfigurationCreateParametersUnion struct {
 	// This field is from variant [ClassifyV2ParametersResp].
 	Rules []ClassifyV2ParametersRuleResp `json:"rules"`
 	// This field is from variant [ClassifyV2ParametersResp].
+	AllowNoMatch ClassifyV2ParametersAllowNoMatch `json:"allow_no_match"`
+	DisableCache bool                             `json:"disable_cache"`
+	// This field is from variant [ClassifyV2ParametersResp].
 	Mode ClassifyV2ParametersMode `json:"mode"`
 	// This field is from variant [ClassifyV2ParametersResp].
 	ParsingConfiguration ClassifyV2ParametersParsingConfigurationResp `json:"parsing_configuration"`
+	Version              string                                       `json:"version"`
 	// This field is from variant [ExtractV2ParametersResp].
 	DataSchema map[string]*ExtractV2ParametersDataSchemaUnionResp `json:"data_schema"`
 	// This field is from variant [ExtractV2ParametersResp].
@@ -325,11 +364,12 @@ type ConfigurationCreateParametersUnion struct {
 	CiteSources bool `json:"cite_sources"`
 	// This field is from variant [ExtractV2ParametersResp].
 	ConfidenceScores bool `json:"confidence_scores"`
-	DisableCache     bool `json:"disable_cache"`
 	// This field is from variant [ExtractV2ParametersResp].
 	Effort ExtractV2ParametersEffort `json:"effort"`
 	// This field is from variant [ExtractV2ParametersResp].
 	ExtractionTarget ExtractV2ParametersExtractionTarget `json:"extraction_target"`
+	// This field is from variant [ExtractV2ParametersResp].
+	MaxCreditsPerPage int64 `json:"max_credits_per_page"`
 	// This field is from variant [ExtractV2ParametersResp].
 	MaxPages      int64    `json:"max_pages"`
 	ParseConfigID string   `json:"parse_config_id"`
@@ -341,7 +381,6 @@ type ConfigurationCreateParametersUnion struct {
 	SystemPrompt string `json:"system_prompt"`
 	TargetPages  string `json:"target_pages"`
 	Tier         string `json:"tier"`
-	Version      string `json:"version"`
 	// This field is from variant [ParseV2ParametersResp].
 	AgenticOptions ParseV2ParametersAgenticOptionsResp `json:"agentic_options"`
 	// This field is from variant [ParseV2ParametersResp].
@@ -349,7 +388,7 @@ type ConfigurationCreateParametersUnion struct {
 	// This field is from variant [ParseV2ParametersResp].
 	CropBox ParseV2ParametersCropBoxResp `json:"crop_box"`
 	// This field is from variant [ParseV2ParametersResp].
-	FastOptions any `json:"fast_options"`
+	FastOptions ParseV2ParametersFastOptionsResp `json:"fast_options"`
 	// This field is from variant [ParseV2ParametersResp].
 	InputOptions ParseV2ParametersInputOptionsResp `json:"input_options"`
 	// This field is from variant [ParseV2ParametersResp].
@@ -385,15 +424,18 @@ type ConfigurationCreateParametersUnion struct {
 	JSON                      struct {
 		ProductType                respjson.Field
 		Rules                      respjson.Field
+		AllowNoMatch               respjson.Field
+		DisableCache               respjson.Field
 		Mode                       respjson.Field
 		ParsingConfiguration       respjson.Field
+		Version                    respjson.Field
 		DataSchema                 respjson.Field
 		AdvancedCitations          respjson.Field
 		CiteSources                respjson.Field
 		ConfidenceScores           respjson.Field
-		DisableCache               respjson.Field
 		Effort                     respjson.Field
 		ExtractionTarget           respjson.Field
+		MaxCreditsPerPage          respjson.Field
 		MaxPages                   respjson.Field
 		ParseConfigID              respjson.Field
 		ParseTier                  respjson.Field
@@ -402,7 +444,6 @@ type ConfigurationCreateParametersUnion struct {
 		SystemPrompt               respjson.Field
 		TargetPages                respjson.Field
 		Tier                       respjson.Field
-		Version                    respjson.Field
 		AgenticOptions             respjson.Field
 		ClientName                 respjson.Field
 		CropBox                    respjson.Field
@@ -520,6 +561,8 @@ type ConfigurationCreateParametersSpreadsheetV1 struct {
 	FlattenHierarchicalTables bool `json:"flatten_hierarchical_tables"`
 	// Deprecated: controlled by `tier`. Whether to generate additional metadata
 	// (title, description) for each extracted region. Honored only on `agentic`.
+	//
+	// Deprecated: deprecated
 	GenerateAdditionalMetadata bool `json:"generate_additional_metadata"`
 	// Whether to include hidden cells when extracting regions from the spreadsheet.
 	IncludeHiddenCells bool `json:"include_hidden_cells"`
@@ -530,11 +573,15 @@ type ConfigurationCreateParametersSpreadsheetV1 struct {
 	// domain-specific extraction. Supported values: 'financial-standard',
 	// 'financial-enhanced', 'financial-precise'. Default None uses the general-purpose
 	// pipeline. Honored only on `agentic`.
+	//
+	// Deprecated: deprecated
 	Specialization string `json:"specialization" api:"nullable"`
 	// Deprecated: controlled by `tier`. Influences how likely similar-looking regions
 	// are merged into a single table. Honored only on `agentic`.
 	//
 	// Any of "strong", "weak".
+	//
+	// Deprecated: deprecated
 	TableMergeSensitivity string `json:"table_merge_sensitivity"`
 	// Spreadsheet extraction tier. `cost_effective` uses the rule-based/ML-only
 	// pipeline; `agentic` uses the full pipeline.
@@ -543,6 +590,8 @@ type ConfigurationCreateParametersSpreadsheetV1 struct {
 	Tier string `json:"tier"`
 	// Deprecated: controlled by `tier`. Enables experimental processing. Honored only
 	// on `agentic`.
+	//
+	// Deprecated: deprecated
 	UseExperimentalProcessing bool `json:"use_experimental_processing"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -634,17 +683,23 @@ type ConfigurationCreateParametersSpreadsheetV1Param struct {
 	// domain-specific extraction. Supported values: 'financial-standard',
 	// 'financial-enhanced', 'financial-precise'. Default None uses the general-purpose
 	// pipeline. Honored only on `agentic`.
+	//
+	// Deprecated: deprecated
 	Specialization param.Opt[string] `json:"specialization,omitzero"`
 	// Return a flattened dataframe when a detected table is recognized as
 	// hierarchical.
 	FlattenHierarchicalTables param.Opt[bool] `json:"flatten_hierarchical_tables,omitzero"`
 	// Deprecated: controlled by `tier`. Whether to generate additional metadata
 	// (title, description) for each extracted region. Honored only on `agentic`.
+	//
+	// Deprecated: deprecated
 	GenerateAdditionalMetadata param.Opt[bool] `json:"generate_additional_metadata,omitzero"`
 	// Whether to include hidden cells when extracting regions from the spreadsheet.
 	IncludeHiddenCells param.Opt[bool] `json:"include_hidden_cells,omitzero"`
 	// Deprecated: controlled by `tier`. Enables experimental processing. Honored only
 	// on `agentic`.
+	//
+	// Deprecated: deprecated
 	UseExperimentalProcessing param.Opt[bool] `json:"use_experimental_processing,omitzero"`
 	// The names of the sheets to extract regions from. If empty, all sheets will be
 	// processed.
@@ -653,6 +708,8 @@ type ConfigurationCreateParametersSpreadsheetV1Param struct {
 	// are merged into a single table. Honored only on `agentic`.
 	//
 	// Any of "strong", "weak".
+	//
+	// Deprecated: deprecated
 	TableMergeSensitivity string `json:"table_merge_sensitivity,omitzero"`
 	// Spreadsheet extraction tier. `cost_effective` uses the rule-based/ML-only
 	// pipeline; `agentic` uses the full pipeline.
@@ -738,9 +795,13 @@ type ConfigurationResponseParametersUnion struct {
 	// This field is from variant [ClassifyV2ParametersResp].
 	Rules []ClassifyV2ParametersRuleResp `json:"rules"`
 	// This field is from variant [ClassifyV2ParametersResp].
+	AllowNoMatch ClassifyV2ParametersAllowNoMatch `json:"allow_no_match"`
+	DisableCache bool                             `json:"disable_cache"`
+	// This field is from variant [ClassifyV2ParametersResp].
 	Mode ClassifyV2ParametersMode `json:"mode"`
 	// This field is from variant [ClassifyV2ParametersResp].
 	ParsingConfiguration ClassifyV2ParametersParsingConfigurationResp `json:"parsing_configuration"`
+	Version              string                                       `json:"version"`
 	// This field is from variant [ExtractV2ParametersResp].
 	DataSchema map[string]*ExtractV2ParametersDataSchemaUnionResp `json:"data_schema"`
 	// This field is from variant [ExtractV2ParametersResp].
@@ -749,11 +810,12 @@ type ConfigurationResponseParametersUnion struct {
 	CiteSources bool `json:"cite_sources"`
 	// This field is from variant [ExtractV2ParametersResp].
 	ConfidenceScores bool `json:"confidence_scores"`
-	DisableCache     bool `json:"disable_cache"`
 	// This field is from variant [ExtractV2ParametersResp].
 	Effort ExtractV2ParametersEffort `json:"effort"`
 	// This field is from variant [ExtractV2ParametersResp].
 	ExtractionTarget ExtractV2ParametersExtractionTarget `json:"extraction_target"`
+	// This field is from variant [ExtractV2ParametersResp].
+	MaxCreditsPerPage int64 `json:"max_credits_per_page"`
 	// This field is from variant [ExtractV2ParametersResp].
 	MaxPages      int64    `json:"max_pages"`
 	ParseConfigID string   `json:"parse_config_id"`
@@ -765,7 +827,6 @@ type ConfigurationResponseParametersUnion struct {
 	SystemPrompt string `json:"system_prompt"`
 	TargetPages  string `json:"target_pages"`
 	Tier         string `json:"tier"`
-	Version      string `json:"version"`
 	// This field is from variant [ParseV2ParametersResp].
 	AgenticOptions ParseV2ParametersAgenticOptionsResp `json:"agentic_options"`
 	// This field is from variant [ParseV2ParametersResp].
@@ -773,7 +834,7 @@ type ConfigurationResponseParametersUnion struct {
 	// This field is from variant [ParseV2ParametersResp].
 	CropBox ParseV2ParametersCropBoxResp `json:"crop_box"`
 	// This field is from variant [ParseV2ParametersResp].
-	FastOptions any `json:"fast_options"`
+	FastOptions ParseV2ParametersFastOptionsResp `json:"fast_options"`
 	// This field is from variant [ParseV2ParametersResp].
 	InputOptions ParseV2ParametersInputOptionsResp `json:"input_options"`
 	// This field is from variant [ParseV2ParametersResp].
@@ -809,15 +870,18 @@ type ConfigurationResponseParametersUnion struct {
 	JSON                      struct {
 		ProductType                respjson.Field
 		Rules                      respjson.Field
+		AllowNoMatch               respjson.Field
+		DisableCache               respjson.Field
 		Mode                       respjson.Field
 		ParsingConfiguration       respjson.Field
+		Version                    respjson.Field
 		DataSchema                 respjson.Field
 		AdvancedCitations          respjson.Field
 		CiteSources                respjson.Field
 		ConfidenceScores           respjson.Field
-		DisableCache               respjson.Field
 		Effort                     respjson.Field
 		ExtractionTarget           respjson.Field
+		MaxCreditsPerPage          respjson.Field
 		MaxPages                   respjson.Field
 		ParseConfigID              respjson.Field
 		ParseTier                  respjson.Field
@@ -826,7 +890,6 @@ type ConfigurationResponseParametersUnion struct {
 		SystemPrompt               respjson.Field
 		TargetPages                respjson.Field
 		Tier                       respjson.Field
-		Version                    respjson.Field
 		AgenticOptions             respjson.Field
 		ClientName                 respjson.Field
 		CropBox                    respjson.Field
@@ -944,6 +1007,8 @@ type ConfigurationResponseParametersSpreadsheetV1 struct {
 	FlattenHierarchicalTables bool `json:"flatten_hierarchical_tables"`
 	// Deprecated: controlled by `tier`. Whether to generate additional metadata
 	// (title, description) for each extracted region. Honored only on `agentic`.
+	//
+	// Deprecated: deprecated
 	GenerateAdditionalMetadata bool `json:"generate_additional_metadata"`
 	// Whether to include hidden cells when extracting regions from the spreadsheet.
 	IncludeHiddenCells bool `json:"include_hidden_cells"`
@@ -954,11 +1019,15 @@ type ConfigurationResponseParametersSpreadsheetV1 struct {
 	// domain-specific extraction. Supported values: 'financial-standard',
 	// 'financial-enhanced', 'financial-precise'. Default None uses the general-purpose
 	// pipeline. Honored only on `agentic`.
+	//
+	// Deprecated: deprecated
 	Specialization string `json:"specialization" api:"nullable"`
 	// Deprecated: controlled by `tier`. Influences how likely similar-looking regions
 	// are merged into a single table. Honored only on `agentic`.
 	//
 	// Any of "strong", "weak".
+	//
+	// Deprecated: deprecated
 	TableMergeSensitivity string `json:"table_merge_sensitivity"`
 	// Spreadsheet extraction tier. `cost_effective` uses the rule-based/ML-only
 	// pipeline; `agentic` uses the full pipeline.
@@ -967,6 +1036,8 @@ type ConfigurationResponseParametersSpreadsheetV1 struct {
 	Tier string `json:"tier"`
 	// Deprecated: controlled by `tier`. Enables experimental processing. Honored only
 	// on `agentic`.
+	//
+	// Deprecated: deprecated
 	UseExperimentalProcessing bool `json:"use_experimental_processing"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -1013,11 +1084,12 @@ type ExtractV2ParametersResp struct {
 	// More precise citation bounding boxes. Set to false for faster extraction with
 	// less precise boxes.
 	AdvancedCitations bool `json:"advanced_citations"`
-	// Include citations in results. Returned under `extract_metadata` (auto-included
-	// when set). Text-level on `turbo` (no bounding boxes).
+	// Include citations in results. Returned under `extract_metadata` when you read
+	// the job with `expand=extract_metadata`. Text-level on `turbo` (no bounding
+	// boxes).
 	CiteSources bool `json:"cite_sources"`
-	// Include confidence scores in results. Returned under `extract_metadata`
-	// (auto-included when set).
+	// Include confidence scores in results. Returned under `extract_metadata` when you
+	// read the job with `expand=extract_metadata`.
 	ConfidenceScores bool `json:"confidence_scores"`
 	// Disable reuse and storage of Extract results
 	DisableCache bool `json:"disable_cache"`
@@ -1027,13 +1099,16 @@ type ExtractV2ParametersResp struct {
 	//
 	// Any of "max".
 	Effort ExtractV2ParametersEffort `json:"effort" api:"nullable"`
-	// Deprecated. Applies only to Agentic and Cost Effective versions 2.0 or earlier.
-	// Granularity of extraction: per_doc returns one object per document, per_page
-	// returns one object per page, per_table_row returns one object per table row.
-	// Agentic Plus supports per_doc only.
+	// Deprecated. Define repeating items as an array in data_schema instead of using
+	// per_page or per_table_row.
 	//
 	// Any of "per_doc", "per_page", "per_table_row".
+	//
+	// Deprecated: deprecated
 	ExtractionTarget ExtractV2ParametersExtractionTarget `json:"extraction_target"`
+	// The most Extract credits a Max effort job may bill per page, page price
+	// included. Requires effort 'max' on agentic_plus.
+	MaxCreditsPerPage int64 `json:"max_credits_per_page" api:"nullable"`
 	// Maximum number of pages to process. Omit for no limit.
 	MaxPages int64 `json:"max_pages" api:"nullable"`
 	// Saved parse configuration ID to control how the document is parsed before
@@ -1060,7 +1135,7 @@ type ExtractV2ParametersResp struct {
 	// pages.
 	TargetPages string `json:"target_pages" api:"nullable"`
 	// Extract tier: cost_effective (5 credits/page), agentic (15 credits/page),
-	// agentic_plus (50 credits/page), or turbo (35 credits/page)
+	// agentic_plus (50 credits/page), or turbo (10 credits/page)
 	//
 	// Any of "agentic", "agentic_plus", "cost_effective", "turbo".
 	Tier ExtractV2ParametersTier `json:"tier"`
@@ -1078,6 +1153,7 @@ type ExtractV2ParametersResp struct {
 		DisableCache      respjson.Field
 		Effort            respjson.Field
 		ExtractionTarget  respjson.Field
+		MaxCreditsPerPage respjson.Field
 		MaxPages          respjson.Field
 		ParseConfigID     respjson.Field
 		ParseTier         respjson.Field
@@ -1177,10 +1253,8 @@ const (
 	ExtractV2ParametersEffortMax ExtractV2ParametersEffort = "max"
 )
 
-// Deprecated. Applies only to Agentic and Cost Effective versions 2.0 or earlier.
-// Granularity of extraction: per_doc returns one object per document, per_page
-// returns one object per page, per_table_row returns one object per table row.
-// Agentic Plus supports per_doc only.
+// Deprecated. Define repeating items as an array in data_schema instead of using
+// per_page or per_table_row.
 type ExtractV2ParametersExtractionTarget string
 
 const (
@@ -1202,7 +1276,7 @@ const (
 )
 
 // Extract tier: cost_effective (5 credits/page), agentic (15 credits/page),
-// agentic_plus (50 credits/page), or turbo (35 credits/page)
+// agentic_plus (50 credits/page), or turbo (10 credits/page)
 type ExtractV2ParametersTier string
 
 const (
@@ -1219,6 +1293,9 @@ type ExtractV2Parameters struct {
 	// JSON Schema defining the fields to extract. Validate with the /schema/validate
 	// endpoint first.
 	DataSchema map[string]*ExtractV2ParametersDataSchemaUnion `json:"data_schema,omitzero" api:"required"`
+	// The most Extract credits a Max effort job may bill per page, page price
+	// included. Requires effort 'max' on agentic_plus.
+	MaxCreditsPerPage param.Opt[int64] `json:"max_credits_per_page,omitzero"`
 	// Maximum number of pages to process. Omit for no limit.
 	MaxPages param.Opt[int64] `json:"max_pages,omitzero"`
 	// Saved parse configuration ID to control how the document is parsed before
@@ -1233,11 +1310,12 @@ type ExtractV2Parameters struct {
 	// More precise citation bounding boxes. Set to false for faster extraction with
 	// less precise boxes.
 	AdvancedCitations param.Opt[bool] `json:"advanced_citations,omitzero"`
-	// Include citations in results. Returned under `extract_metadata` (auto-included
-	// when set). Text-level on `turbo` (no bounding boxes).
+	// Include citations in results. Returned under `extract_metadata` when you read
+	// the job with `expand=extract_metadata`. Text-level on `turbo` (no bounding
+	// boxes).
 	CiteSources param.Opt[bool] `json:"cite_sources,omitzero"`
-	// Include confidence scores in results. Returned under `extract_metadata`
-	// (auto-included when set).
+	// Include confidence scores in results. Returned under `extract_metadata` when you
+	// read the job with `expand=extract_metadata`.
 	ConfidenceScores param.Opt[bool] `json:"confidence_scores,omitzero"`
 	// Disable reuse and storage of Extract results
 	DisableCache param.Opt[bool] `json:"disable_cache,omitzero"`
@@ -1265,15 +1343,15 @@ type ExtractV2Parameters struct {
 	// target_pages for spreadsheets; omit to extract every sheet. Names are matched
 	// exactly (case-sensitive) — pass them as a list, e.g. ["Sheet 1", "My Sheet"].
 	SheetNames []string `json:"sheet_names,omitzero"`
-	// Deprecated. Applies only to Agentic and Cost Effective versions 2.0 or earlier.
-	// Granularity of extraction: per_doc returns one object per document, per_page
-	// returns one object per page, per_table_row returns one object per table row.
-	// Agentic Plus supports per_doc only.
+	// Deprecated. Define repeating items as an array in data_schema instead of using
+	// per_page or per_table_row.
 	//
 	// Any of "per_doc", "per_page", "per_table_row".
+	//
+	// Deprecated: deprecated
 	ExtractionTarget ExtractV2ParametersExtractionTarget `json:"extraction_target,omitzero"`
 	// Extract tier: cost_effective (5 credits/page), agentic (15 credits/page),
-	// agentic_plus (50 credits/page), or turbo (35 credits/page)
+	// agentic_plus (50 credits/page), or turbo (10 credits/page)
 	//
 	// Any of "agentic", "agentic_plus", "cost_effective", "turbo".
 	Tier ExtractV2ParametersTier `json:"tier,omitzero"`
@@ -1335,9 +1413,9 @@ type ParseV2ParametersResp struct {
 	// Current `latest` by tier:
 	//
 	// - `fast`: `2026-11-30`
-	// - `cost_effective`: `2026-12-01`
-	// - `agentic`: `2026-12-01`
-	// - `agentic_plus`: `2026-11-30`
+	// - `cost_effective`: `2026-12-15`
+	// - `agentic`: `2026-12-15`
+	// - `agentic_plus`: `2026-12-14`
 	//
 	// Full list: `GET /api/v2/parse/versions`.
 	Version ParseV2ParametersVersion `json:"version" api:"required"`
@@ -1359,9 +1437,8 @@ type ParseV2ParametersResp struct {
 	//
 	// Fast tier uses deterministic algorithms for text extraction without AI
 	// enhancement. It's the fastest and most cost-effective option, best suited for
-	// simple documents with standard layouts. Currently has no configurable options
-	// but reserved for future expansion.
-	FastOptions any `json:"fast_options" api:"nullable"`
+	// simple documents with standard layouts.
+	FastOptions ParseV2ParametersFastOptionsResp `json:"fast_options" api:"nullable"`
 	// Format-specific options (HTML, PDF, spreadsheet, presentation). Applied based on
 	// detected input file type
 	InputOptions ParseV2ParametersInputOptionsResp `json:"input_options"`
@@ -1433,16 +1510,17 @@ const (
 // Current `latest` by tier:
 //
 // - `fast`: `2026-11-30`
-// - `cost_effective`: `2026-12-01`
-// - `agentic`: `2026-12-01`
-// - `agentic_plus`: `2026-11-30`
+// - `cost_effective`: `2026-12-15`
+// - `agentic`: `2026-12-15`
+// - `agentic_plus`: `2026-12-14`
 //
 // Full list: `GET /api/v2/parse/versions`.
 type ParseV2ParametersVersion string
 
 const (
 	ParseV2ParametersVersionLatest     ParseV2ParametersVersion = "latest"
-	ParseV2ParametersVersion2026_12_01 ParseV2ParametersVersion = "2026-12-01"
+	ParseV2ParametersVersion2026_12_15 ParseV2ParametersVersion = "2026-12-15"
+	ParseV2ParametersVersion2026_12_14 ParseV2ParametersVersion = "2026-12-14"
 	ParseV2ParametersVersion2026_11_30 ParseV2ParametersVersion = "2026-11-30"
 )
 
@@ -1498,6 +1576,29 @@ type ParseV2ParametersCropBoxResp struct {
 // Returns the unmodified JSON received from the API
 func (r ParseV2ParametersCropBoxResp) RawJSON() string { return r.JSON.raw }
 func (r *ParseV2ParametersCropBoxResp) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Options for fast tier parsing (rule-based, no AI).
+//
+// Fast tier uses deterministic algorithms for text extraction without AI
+// enhancement. It's the fastest and most cost-effective option, best suited for
+// simple documents with standard layouts.
+type ParseV2ParametersFastOptionsResp struct {
+	// Keep curly quotes, dashes and minus signs from the PDF text layer instead of
+	// ASCII forms.
+	PreserveTypographicPunctuation bool `json:"preserve_typographic_punctuation"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		PreserveTypographicPunctuation respjson.Field
+		ExtraFields                    map[string]respjson.Field
+		raw                            string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ParseV2ParametersFastOptionsResp) RawJSON() string { return r.JSON.raw }
+func (r *ParseV2ParametersFastOptionsResp) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -1566,9 +1667,13 @@ type ParseV2ParametersInputOptionsImageResp struct {
 	// when the document is tilted or surrounded by background. Images that already
 	// look like clean scans are left untouched
 	CameraPhotoCorrection bool `json:"camera_photo_correction" api:"nullable"`
+	// Flatten curled, tilted or small photo and scan pages before parsing
+	// (`cost_effective` and `agentic` only)
+	PageDewarp bool `json:"page_dewarp" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		CameraPhotoCorrection respjson.Field
+		PageDewarp            respjson.Field
 		ExtraFields           map[string]respjson.Field
 		raw                   string
 	} `json:"-"`
@@ -1611,6 +1716,12 @@ type ParseV2ParametersInputOptionsSpreadsheetResp struct {
 	// Detect and extract multiple tables within a single sheet. Useful when
 	// spreadsheets contain several data regions separated by blank rows/columns
 	DetectSubTablesInSheets bool `json:"detect_sub_tables_in_sheets" api:"nullable"`
+	// Keep cell styling from .xlsx, .xlsm and .xls sheets. Bold, italic, strikethrough
+	// and underline are marked in table cells: &lt;b&gt;, &lt;i&gt;, &lt;s&gt;,
+	// &lt;u&gt; in HTML tables, which also carry text and background colors as the
+	// cell's style, and \*_, _, ~~, &lt;u&gt; in Markdown tables. Every styled cell is
+	// also listed on table items as cell_styles
+	ExtractCellStyles bool `json:"extract_cell_styles" api:"nullable"`
 	// Compute formula results instead of extracting formula text. Use when you need
 	// calculated values rather than formula definitions
 	ForceFormulaComputationInSheets bool `json:"force_formula_computation_in_sheets" api:"nullable"`
@@ -1620,6 +1731,7 @@ type ParseV2ParametersInputOptionsSpreadsheetResp struct {
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		DetectSubTablesInSheets         respjson.Field
+		ExtractCellStyles               respjson.Field
 		ForceFormulaComputationInSheets respjson.Field
 		IncludeHiddenSheets             respjson.Field
 		ExtraFields                     map[string]respjson.Field
@@ -1728,8 +1840,14 @@ type ParseV2ParametersOutputOptionsMarkdownResp struct {
 	AnnotateLinks bool `json:"annotate_links" api:"nullable"`
 	// Extract Word-style revisions and comments into structured page output
 	AnnotateRevisions bool `json:"annotate_revisions" api:"nullable"`
-	// Embed images directly in markdown as base64 data URIs instead of extracting them
-	// as separate files. Useful for self-contained markdown output
+	// Show each chart as a Markdown image of its `layout` crop, with its description
+	// as alt text
+	ChartsAsImages bool `json:"charts_as_images" api:"nullable"`
+	// Show transcribed diagrams as Markdown images with their descriptions as alt text
+	DiagramsAsImages bool `json:"diagrams_as_images" api:"nullable"`
+	// Include Markdown image tags that reference the saved image files. The files are
+	// saved as `layout` images; get their download URLs with
+	// `expand=images_content_metadata`
 	InlineImages bool `json:"inline_images" api:"nullable"`
 	// Table formatting options including markdown vs HTML format and merging behavior
 	Tables ParseV2ParametersOutputOptionsMarkdownTablesResp `json:"tables"`
@@ -1738,6 +1856,8 @@ type ParseV2ParametersOutputOptionsMarkdownResp struct {
 		AnnotateLineNumbers respjson.Field
 		AnnotateLinks       respjson.Field
 		AnnotateRevisions   respjson.Field
+		ChartsAsImages      respjson.Field
+		DiagramsAsImages    respjson.Field
 		InlineImages        respjson.Field
 		Tables              respjson.Field
 		ExtraFields         map[string]respjson.Field
@@ -1763,7 +1883,9 @@ type ParseV2ParametersOutputOptionsMarkdownTablesResp struct {
 	MergeContinuedTables bool `json:"merge_continued_tables" api:"nullable"`
 	// Output tables as markdown pipe tables instead of HTML &lt;table&gt; tags.
 	// Markdown tables are simpler but cannot represent complex structures like merged
-	// cells
+	// cells. On the `fast` tier and for uploaded Markdown files, tables can be pipe
+	// tables even when this is `false` or unset. Ignored when `tables_as_spreadsheet`
+	// is enabled
 	OutputTablesAsMarkdown bool `json:"output_tables_as_markdown" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -1920,10 +2042,10 @@ func (r *ParseV2ParametersProcessingControlJobFailureConditionsResp) UnmarshalJS
 // Timeout settings for job execution. Increase for large or complex documents
 type ParseV2ParametersProcessingControlTimeoutsResp struct {
 	// Base timeout for the job in seconds (max 7200 = 2 hours). This is the minimum
-	// time allowed regardless of document size
+	// time allowed regardless of document size. A value below 120 is treated as 120
 	BaseInSeconds int64 `json:"base_in_seconds" api:"nullable"`
 	// Additional timeout per page in seconds (max 300 = 5 minutes). Total timeout =
-	// base + (this value × page count)
+	// base + (this value × page count). Applies only when base_in_seconds is set
 	ExtraTimePerPageInSeconds int64 `json:"extra_time_per_page_in_seconds" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -2184,9 +2306,9 @@ type ParseV2ParametersProcessingOptionsAutoModeConfigurationParsingConfResp stru
 	// Current `latest` by tier:
 	//
 	// - `fast`: `2026-11-30`
-	// - `cost_effective`: `2026-12-01`
-	// - `agentic`: `2026-12-01`
-	// - `agentic_plus`: `2026-11-30`
+	// - `cost_effective`: `2026-12-15`
+	// - `agentic`: `2026-12-15`
+	// - `agentic_plus`: `2026-12-14`
 	//
 	// Full list: `GET /api/v2/parse/versions`.
 	Version string `json:"version" api:"nullable"`
@@ -3291,9 +3413,9 @@ type ParseV2Parameters struct {
 	// Current `latest` by tier:
 	//
 	// - `fast`: `2026-11-30`
-	// - `cost_effective`: `2026-12-01`
-	// - `agentic`: `2026-12-01`
-	// - `agentic_plus`: `2026-11-30`
+	// - `cost_effective`: `2026-12-15`
+	// - `agentic`: `2026-12-15`
+	// - `agentic_plus`: `2026-12-14`
 	//
 	// Full list: `GET /api/v2/parse/versions`.
 	Version ParseV2ParametersVersion `json:"version,omitzero" api:"required"`
@@ -3312,9 +3434,8 @@ type ParseV2Parameters struct {
 	//
 	// Fast tier uses deterministic algorithms for text extraction without AI
 	// enhancement. It's the fastest and most cost-effective option, best suited for
-	// simple documents with standard layouts. Currently has no configurable options
-	// but reserved for future expansion.
-	FastOptions any `json:"fast_options,omitzero"`
+	// simple documents with standard layouts.
+	FastOptions ParseV2ParametersFastOptions `json:"fast_options,omitzero"`
 	// IDs of saved webhook configurations to notify for this job.
 	WebhookConfigurationIDs []string `json:"webhook_configuration_ids,omitzero"`
 	// Crop boundaries to process only a portion of each page. Values are ratios 0-1
@@ -3395,6 +3516,26 @@ func (r *ParseV2ParametersCropBox) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
+// Options for fast tier parsing (rule-based, no AI).
+//
+// Fast tier uses deterministic algorithms for text extraction without AI
+// enhancement. It's the fastest and most cost-effective option, best suited for
+// simple documents with standard layouts.
+type ParseV2ParametersFastOptions struct {
+	// Keep curly quotes, dashes and minus signs from the PDF text layer instead of
+	// ASCII forms.
+	PreserveTypographicPunctuation param.Opt[bool] `json:"preserve_typographic_punctuation,omitzero"`
+	paramObj
+}
+
+func (r ParseV2ParametersFastOptions) MarshalJSON() (data []byte, err error) {
+	type shadow ParseV2ParametersFastOptions
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ParseV2ParametersFastOptions) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 // Format-specific options (HTML, PDF, spreadsheet, presentation). Applied based on
 // detected input file type
 type ParseV2ParametersInputOptions struct {
@@ -3448,6 +3589,9 @@ type ParseV2ParametersInputOptionsImage struct {
 	// when the document is tilted or surrounded by background. Images that already
 	// look like clean scans are left untouched
 	CameraPhotoCorrection param.Opt[bool] `json:"camera_photo_correction,omitzero"`
+	// Flatten curled, tilted or small photo and scan pages before parsing
+	// (`cost_effective` and `agentic` only)
+	PageDewarp param.Opt[bool] `json:"page_dewarp,omitzero"`
 	paramObj
 }
 
@@ -3485,6 +3629,12 @@ type ParseV2ParametersInputOptionsSpreadsheet struct {
 	// Detect and extract multiple tables within a single sheet. Useful when
 	// spreadsheets contain several data regions separated by blank rows/columns
 	DetectSubTablesInSheets param.Opt[bool] `json:"detect_sub_tables_in_sheets,omitzero"`
+	// Keep cell styling from .xlsx, .xlsm and .xls sheets. Bold, italic, strikethrough
+	// and underline are marked in table cells: &lt;b&gt;, &lt;i&gt;, &lt;s&gt;,
+	// &lt;u&gt; in HTML tables, which also carry text and background colors as the
+	// cell's style, and \*_, _, ~~, &lt;u&gt; in Markdown tables. Every styled cell is
+	// also listed on table items as cell_styles
+	ExtractCellStyles param.Opt[bool] `json:"extract_cell_styles,omitzero"`
 	// Compute formula results instead of extracting formula text. Use when you need
 	// calculated values rather than formula definitions
 	ForceFormulaComputationInSheets param.Opt[bool] `json:"force_formula_computation_in_sheets,omitzero"`
@@ -3591,8 +3741,14 @@ type ParseV2ParametersOutputOptionsMarkdown struct {
 	AnnotateLinks param.Opt[bool] `json:"annotate_links,omitzero"`
 	// Extract Word-style revisions and comments into structured page output
 	AnnotateRevisions param.Opt[bool] `json:"annotate_revisions,omitzero"`
-	// Embed images directly in markdown as base64 data URIs instead of extracting them
-	// as separate files. Useful for self-contained markdown output
+	// Show each chart as a Markdown image of its `layout` crop, with its description
+	// as alt text
+	ChartsAsImages param.Opt[bool] `json:"charts_as_images,omitzero"`
+	// Show transcribed diagrams as Markdown images with their descriptions as alt text
+	DiagramsAsImages param.Opt[bool] `json:"diagrams_as_images,omitzero"`
+	// Include Markdown image tags that reference the saved image files. The files are
+	// saved as `layout` images; get their download URLs with
+	// `expand=images_content_metadata`
 	InlineImages param.Opt[bool] `json:"inline_images,omitzero"`
 	// Table formatting options including markdown vs HTML format and merging behavior
 	Tables ParseV2ParametersOutputOptionsMarkdownTables `json:"tables,omitzero"`
@@ -3619,7 +3775,9 @@ type ParseV2ParametersOutputOptionsMarkdownTables struct {
 	MergeContinuedTables param.Opt[bool] `json:"merge_continued_tables,omitzero"`
 	// Output tables as markdown pipe tables instead of HTML &lt;table&gt; tags.
 	// Markdown tables are simpler but cannot represent complex structures like merged
-	// cells
+	// cells. On the `fast` tier and for uploaded Markdown files, tables can be pipe
+	// tables even when this is `false` or unset. Ignored when `tables_as_spreadsheet`
+	// is enabled
 	OutputTablesAsMarkdown param.Opt[bool] `json:"output_tables_as_markdown,omitzero"`
 	paramObj
 }
@@ -3744,10 +3902,10 @@ func (r *ParseV2ParametersProcessingControlJobFailureConditions) UnmarshalJSON(d
 // Timeout settings for job execution. Increase for large or complex documents
 type ParseV2ParametersProcessingControlTimeouts struct {
 	// Base timeout for the job in seconds (max 7200 = 2 hours). This is the minimum
-	// time allowed regardless of document size
+	// time allowed regardless of document size. A value below 120 is treated as 120
 	BaseInSeconds param.Opt[int64] `json:"base_in_seconds,omitzero"`
 	// Additional timeout per page in seconds (max 300 = 5 minutes). Total timeout =
-	// base + (this value × page count)
+	// base + (this value × page count). Applies only when base_in_seconds is set
 	ExtraTimePerPageInSeconds param.Opt[int64] `json:"extra_time_per_page_in_seconds,omitzero"`
 	paramObj
 }
@@ -3970,9 +4128,9 @@ type ParseV2ParametersProcessingOptionsAutoModeConfigurationParsingConf struct {
 	// Current `latest` by tier:
 	//
 	// - `fast`: `2026-11-30`
-	// - `cost_effective`: `2026-12-01`
-	// - `agentic`: `2026-12-01`
-	// - `agentic_plus`: `2026-11-30`
+	// - `cost_effective`: `2026-12-15`
+	// - `agentic`: `2026-12-15`
+	// - `agentic_plus`: `2026-12-14`
 	//
 	// Full list: `GET /api/v2/parse/versions`.
 	Version string `json:"version,omitzero"`
@@ -4531,6 +4689,8 @@ type SplitV1ParametersResp struct {
 	Categories []SplitCategory `json:"categories" api:"required"`
 	// Product type.
 	ProductType constant.SplitV1 `json:"product_type" default:"split_v1"`
+	// Disable reuse and storage of Split results.
+	DisableCache bool `json:"disable_cache"`
 	// Saved parse configuration ID to control how the document is parsed before
 	// splitting. Takes precedence over parse_tier. Configurations that restrict pages
 	// (`target_pages` or `max_pages` on the parse configuration) are rejected: split
@@ -4555,6 +4715,7 @@ type SplitV1ParametersResp struct {
 	JSON struct {
 		Categories        respjson.Field
 		ProductType       respjson.Field
+		DisableCache      respjson.Field
 		ParseConfigID     respjson.Field
 		ParseTier         respjson.Field
 		SplittingStrategy respjson.Field
@@ -4648,6 +4809,8 @@ type SplitV1Parameters struct {
 	// Split version to run. Omit for the current release. Preview versions are
 	// selectable by name and never resolved automatically.
 	Version param.Opt[string] `json:"version,omitzero"`
+	// Disable reuse and storage of Split results.
+	DisableCache param.Opt[bool] `json:"disable_cache,omitzero"`
 	// Parse tier used to read the document before splitting. Defaults to fast. Ignored
 	// when a completed parse job is supplied as file_input.
 	//
@@ -4878,17 +5041,23 @@ type ConfigurationUpdateParamsParametersSpreadsheetV1 struct {
 	// domain-specific extraction. Supported values: 'financial-standard',
 	// 'financial-enhanced', 'financial-precise'. Default None uses the general-purpose
 	// pipeline. Honored only on `agentic`.
+	//
+	// Deprecated: deprecated
 	Specialization param.Opt[string] `json:"specialization,omitzero"`
 	// Return a flattened dataframe when a detected table is recognized as
 	// hierarchical.
 	FlattenHierarchicalTables param.Opt[bool] `json:"flatten_hierarchical_tables,omitzero"`
 	// Deprecated: controlled by `tier`. Whether to generate additional metadata
 	// (title, description) for each extracted region. Honored only on `agentic`.
+	//
+	// Deprecated: deprecated
 	GenerateAdditionalMetadata param.Opt[bool] `json:"generate_additional_metadata,omitzero"`
 	// Whether to include hidden cells when extracting regions from the spreadsheet.
 	IncludeHiddenCells param.Opt[bool] `json:"include_hidden_cells,omitzero"`
 	// Deprecated: controlled by `tier`. Enables experimental processing. Honored only
 	// on `agentic`.
+	//
+	// Deprecated: deprecated
 	UseExperimentalProcessing param.Opt[bool] `json:"use_experimental_processing,omitzero"`
 	// The names of the sheets to extract regions from. If empty, all sheets will be
 	// processed.
@@ -4897,6 +5066,8 @@ type ConfigurationUpdateParamsParametersSpreadsheetV1 struct {
 	// are merged into a single table. Honored only on `agentic`.
 	//
 	// Any of "strong", "weak".
+	//
+	// Deprecated: deprecated
 	TableMergeSensitivity string `json:"table_merge_sensitivity,omitzero"`
 	// Spreadsheet extraction tier. `cost_effective` uses the rule-based/ML-only
 	// pipeline; `agentic` uses the full pipeline.

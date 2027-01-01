@@ -22,13 +22,14 @@ type Client struct {
 	Split            SplitService
 	Parsing          ParsingService
 	Extract          ExtractService
-	Classifier       ClassifierService
 	Batches          BatchService
 	Classify         ClassifyService
 	Configurations   ConfigurationService
 	WebhookConfigs   WebhookConfigService
 	Projects         ProjectService
 	V2Projects       V2ProjectService
+	Organizations    OrganizationService
+	Roles            RoleService
 	DataSinks        DataSinkService
 	ExtractionAgents ExtractionAgentService
 	DataSources      DataSourceService
@@ -75,13 +76,14 @@ func NewClient(opts ...option.RequestOption) (r Client) {
 	r.Split = NewSplitService(opts...)
 	r.Parsing = NewParsingService(opts...)
 	r.Extract = NewExtractService(opts...)
-	r.Classifier = NewClassifierService(opts...)
 	r.Batches = NewBatchService(opts...)
 	r.Classify = NewClassifyService(opts...)
 	r.Configurations = NewConfigurationService(opts...)
 	r.WebhookConfigs = NewWebhookConfigService(opts...)
 	r.Projects = NewProjectService(opts...)
 	r.V2Projects = NewV2ProjectService(opts...)
+	r.Organizations = NewOrganizationService(opts...)
+	r.Roles = NewRoleService(opts...)
 	r.DataSinks = NewDataSinkService(opts...)
 	r.ExtractionAgents = NewExtractionAgentService(opts...)
 	r.DataSources = NewDataSourceService(opts...)

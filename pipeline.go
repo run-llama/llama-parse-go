@@ -2843,6 +2843,8 @@ type Pipeline struct {
 	CreatedAt time.Time `json:"created_at" api:"nullable" format:"date-time"`
 	// Schema for a data sink.
 	DataSink DataSink `json:"data_sink" api:"nullable"`
+	// Progress of the current deletion while the pipeline still exists.
+	DeletionStatus PipelineDeletionStatus `json:"deletion_status" api:"nullable"`
 	// Schema for an embedding model config.
 	EmbeddingModelConfig PipelineEmbeddingModelConfig `json:"embedding_model_config" api:"nullable"`
 	// The ID of the EmbeddingModelConfig this pipeline is using.
@@ -2882,6 +2884,7 @@ type Pipeline struct {
 		ConfigHash                respjson.Field
 		CreatedAt                 respjson.Field
 		DataSink                  respjson.Field
+		DeletionStatus            respjson.Field
 		EmbeddingModelConfig      respjson.Field
 		EmbeddingModelConfigID    respjson.Field
 		LlamaParseParameters      respjson.Field
@@ -3230,6 +3233,31 @@ type PipelineConfigHash struct {
 // Returns the unmodified JSON received from the API
 func (r PipelineConfigHash) RawJSON() string { return r.JSON.raw }
 func (r *PipelineConfigHash) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Progress of the current deletion while the pipeline still exists.
+type PipelineDeletionStatus struct {
+	// Deletion is in progress, retrying automatically, or blocked.
+	//
+	// Any of "DELETING", "FAILED", "RETRYING".
+	State string `json:"state" api:"required"`
+	// Why deletion stopped, or null while deletion is in progress.
+	//
+	// Any of "STORE_ACCESS", "STORE_CONNECTION", "UNKNOWN".
+	Reason string `json:"reason" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		State       respjson.Field
+		Reason      respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r PipelineDeletionStatus) RawJSON() string { return r.JSON.raw }
+func (r *PipelineDeletionStatus) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -3675,6 +3703,8 @@ type PipelineListItem struct {
 	CreatedAt time.Time `json:"created_at" api:"nullable" format:"date-time"`
 	// Schema for a data sink.
 	DataSink DataSink `json:"data_sink" api:"nullable"`
+	// Progress of the current deletion while the pipeline still exists.
+	DeletionStatus PipelineListItemDeletionStatus `json:"deletion_status" api:"nullable"`
 	// Schema for an embedding model config.
 	EmbeddingModelConfig PipelineListItemEmbeddingModelConfig `json:"embedding_model_config" api:"nullable"`
 	// The ID of the EmbeddingModelConfig this pipeline is using.
@@ -3714,6 +3744,7 @@ type PipelineListItem struct {
 		ConfigHash                respjson.Field
 		CreatedAt                 respjson.Field
 		DataSink                  respjson.Field
+		DeletionStatus            respjson.Field
 		EmbeddingModelConfig      respjson.Field
 		EmbeddingModelConfigID    respjson.Field
 		LlamaParseParameters      respjson.Field
@@ -4068,6 +4099,31 @@ type PipelineListItemConfigHash struct {
 // Returns the unmodified JSON received from the API
 func (r PipelineListItemConfigHash) RawJSON() string { return r.JSON.raw }
 func (r *PipelineListItemConfigHash) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Progress of the current deletion while the pipeline still exists.
+type PipelineListItemDeletionStatus struct {
+	// Deletion is in progress, retrying automatically, or blocked.
+	//
+	// Any of "DELETING", "FAILED", "RETRYING".
+	State string `json:"state" api:"required"`
+	// Why deletion stopped, or null while deletion is in progress.
+	//
+	// Any of "STORE_ACCESS", "STORE_CONNECTION", "UNKNOWN".
+	Reason string `json:"reason" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		State       respjson.Field
+		Reason      respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r PipelineListItemDeletionStatus) RawJSON() string { return r.JSON.raw }
+func (r *PipelineListItemDeletionStatus) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -4917,6 +4973,8 @@ type PipelineListPaginatedResponse struct {
 	ProjectID string `json:"project_id" api:"required"`
 	// Creation datetime
 	CreatedAt time.Time `json:"created_at" api:"nullable" format:"date-time"`
+	// Progress of the current deletion while the pipeline still exists.
+	DeletionStatus PipelineListPaginatedResponseDeletionStatus `json:"deletion_status" api:"nullable"`
 	// The pipeline's current status.
 	//
 	// Any of "CREATED", "DELETING".
@@ -4925,15 +4983,16 @@ type PipelineListPaginatedResponse struct {
 	UpdatedAt time.Time `json:"updated_at" api:"nullable" format:"date-time"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		ID           respjson.Field
-		Name         respjson.Field
-		PipelineType respjson.Field
-		ProjectID    respjson.Field
-		CreatedAt    respjson.Field
-		Status       respjson.Field
-		UpdatedAt    respjson.Field
-		ExtraFields  map[string]respjson.Field
-		raw          string
+		ID             respjson.Field
+		Name           respjson.Field
+		PipelineType   respjson.Field
+		ProjectID      respjson.Field
+		CreatedAt      respjson.Field
+		DeletionStatus respjson.Field
+		Status         respjson.Field
+		UpdatedAt      respjson.Field
+		ExtraFields    map[string]respjson.Field
+		raw            string
 	} `json:"-"`
 }
 
@@ -4950,6 +5009,31 @@ const (
 	PipelineListPaginatedResponsePipelineTypeManaged    PipelineListPaginatedResponsePipelineType = "MANAGED"
 	PipelineListPaginatedResponsePipelineTypePlayground PipelineListPaginatedResponsePipelineType = "PLAYGROUND"
 )
+
+// Progress of the current deletion while the pipeline still exists.
+type PipelineListPaginatedResponseDeletionStatus struct {
+	// Deletion is in progress, retrying automatically, or blocked.
+	//
+	// Any of "DELETING", "FAILED", "RETRYING".
+	State string `json:"state" api:"required"`
+	// Why deletion stopped, or null while deletion is in progress.
+	//
+	// Any of "STORE_ACCESS", "STORE_CONNECTION", "UNKNOWN".
+	Reason string `json:"reason" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		State       respjson.Field
+		Reason      respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r PipelineListPaginatedResponseDeletionStatus) RawJSON() string { return r.JSON.raw }
+func (r *PipelineListPaginatedResponseDeletionStatus) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
 
 // The pipeline's current status.
 type PipelineListPaginatedResponseStatus string
@@ -5057,7 +5141,7 @@ type PipelineUpdateParams struct {
 	// The ID of the ManagedPipeline this playground pipeline is linked to.
 	ManagedPipelineID param.Opt[string] `json:"managed_pipeline_id,omitzero" format:"uuid"`
 	Name              param.Opt[string] `json:"name,omitzero"`
-	// Status of the pipeline deployment.
+	// Ignored; the server sets the pipeline's status.
 	Status          param.Opt[string]                        `json:"status,omitzero"`
 	EmbeddingConfig PipelineUpdateParamsEmbeddingConfigUnion `json:"embedding_config,omitzero"`
 	// Configuration for the transformation.

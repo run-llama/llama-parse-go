@@ -764,6 +764,8 @@ type BetaDirectoryFileListParams struct {
 	// Include items updated at or before this timestamp (inclusive)
 	UpdatedAtOnOrBefore param.Opt[time.Time] `query:"updated_at_on_or_before,omitzero" format:"date-time" json:"-"`
 	IncludeDeleted      param.Opt[bool]      `query:"include_deleted,omitzero" json:"-"`
+	// Filter by specific directory file IDs (max 200).
+	DirectoryFileIDs []string `query:"directory_file_ids,omitzero" json:"-"`
 	// Fields to expand on each directory file.
 	Expand []string `query:"expand,omitzero" json:"-"`
 	paramObj

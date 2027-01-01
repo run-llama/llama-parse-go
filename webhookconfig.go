@@ -368,8 +368,8 @@ type WebhookConfigListPaginatedParams struct {
 	// Cursor from the previous page's `next_page_token`.
 	PageToken param.Opt[string] `query:"page_token,omitzero" json:"-"`
 	ProjectID param.Opt[string] `query:"project_id,omitzero" format:"uuid" json:"-"`
-	// Return `total_size`, a count of every row matching the filter. It is a second
-	// query on every page, so it is off unless asked for.
+	// Include `total_size`, the count of matching items. Adds latency, so leave it off
+	// unless you need it.
 	IncludeTotal param.Opt[bool] `query:"include_total,omitzero" json:"-"`
 	// Number of items per page
 	PageSize param.Opt[int64] `query:"page_size,omitzero" json:"-"`

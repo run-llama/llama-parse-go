@@ -309,8 +309,8 @@ type BetaIndexNewParams struct {
 	// Optional display name for the index. If omitted, the index is named after the
 	// source directory.
 	Name param.Opt[string] `json:"name,omitzero"`
-	// How often to re-run the sync. One of: manual, daily, on_source_change. Defaults
-	// to manual.
+	// How often to re-run the sync. One of: manual, on_source_change. Defaults to
+	// manual.
 	SyncFrequency param.Opt[string] `json:"sync_frequency,omitzero"`
 	// Product configurations for syncing. Omit to use a default parse configuration.
 	// Include an explicit entry per product type (e.g. parse, extract) to override the
